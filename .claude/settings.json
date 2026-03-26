@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/config.php)",
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/auth.php)",
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/login.php)",
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/index.php)",
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/expenses.php)"
+    ]
+  }
+}

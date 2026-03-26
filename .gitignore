@@ -1,0 +1,14 @@
+# Environment — never commit secrets
+.env
+
+# Common editor/OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# PHP artifacts
+*.log
