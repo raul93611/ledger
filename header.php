@@ -1,9 +1,9 @@
 <?php
 // ============================================================
-// MyFinance — Shared HTML header / navbar
+// MyFinance — Shared header / sidebar layout
 // Set before including:
-//   $page_title  (string)  — shown in <title>
-//   $active_page (string)  — 'dashboard'|'expenses'|'loans'|'investments'
+//   $page_title  (string) — shown in breadcrumb + <title>
+//   $active_page (string) — 'dashboard'|'expenses'|'loans'|'investments'
 // ============================================================
 ?>
 <!DOCTYPE html>
@@ -13,99 +13,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= htmlspecialchars($page_title ?? 'MyFinance') ?> — MyFinance</title>
 
+  <!-- Google Fonts: Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Bootstrap 5 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-  <style>
-    body          { background: #f0f2f5; min-height: 100vh; }
-    .navbar-brand { font-weight: 800; letter-spacing: .5px; font-size: 1.25rem; }
-
-    /* Cards */
-    .card         { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-    .card-header  { border-radius: 14px 14px 0 0 !important; }
-
-    /* Tables */
-    .table th     { font-size: .78rem; text-transform: uppercase; letter-spacing: .6px;
-                    font-weight: 700; color: #6c757d; }
-    .table td     { vertical-align: middle; }
-
-    /* Progress */
-    .progress     { height: 7px; border-radius: 6px; }
-
-    /* Badges */
-    .badge        { font-size: .72rem; font-weight: 600; }
-
-    /* Stat cards */
-    .stat-value   { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
-    .stat-label   { font-size: .78rem; text-transform: uppercase; letter-spacing: .5px;
-                    font-weight: 600; color: #6c757d; }
-
-    /* Toasts */
-    #toast-container { z-index: 1100; }
-
-    /* Utility */
-    .cursor-pointer { cursor: pointer; }
-    .table-responsive { border-radius: 0 0 14px 14px; }
-
-    @media (max-width: 576px) {
-      .stat-value { font-size: 1.3rem; }
-    }
-  </style>
+  <!-- App styles -->
+  <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
 
-<!-- ========== Navbar ========== -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
-  <div class="container-fluid px-3">
-    <a class="navbar-brand" href="index.php">
-      <i class="bi bi-wallet2 me-2 text-primary"></i>MyFinance
+<div class="app-wrapper">
+
+  <!-- ======================================================
+       Sidebar
+  ====================================================== -->
+  <aside class="app-sidebar" id="app-sidebar">
+
+    <a href="index.php" class="sb-brand">
+      <div class="sb-brand-icon"><i class="bi bi-wallet2"></i></div>
+      <div>
+        <div class="sb-brand-name">MyFinance</div>
+        <div class="sb-brand-sub">Personal Finance</div>
+      </div>
     </a>
-    <button class="navbar-toggler border-0" type="button"
-            data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navMain">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link <?= ($active_page ?? '') === 'dashboard'   ? 'active fw-semibold' : '' ?>"
+
+    <nav class="sb-nav">
+      <p class="sb-section">Menu</p>
+      <ul class="sb-menu">
+        <li>
+          <a class="sb-link <?= ($active_page ?? '') === 'dashboard'   ? 'active' : '' ?>"
              href="index.php">
-            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link <?= ($active_page ?? '') === 'expenses'    ? 'active fw-semibold' : '' ?>"
+        <li>
+          <a class="sb-link <?= ($active_page ?? '') === 'expenses'    ? 'active' : '' ?>"
              href="expenses.php">
-            <i class="bi bi-receipt me-1"></i>Expenses
+            <i class="bi bi-receipt"></i><span>Expenses</span>
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link <?= ($active_page ?? '') === 'loans'       ? 'active fw-semibold' : '' ?>"
+        <li>
+          <a class="sb-link <?= ($active_page ?? '') === 'loans'       ? 'active' : '' ?>"
              href="loans.php">
-            <i class="bi bi-cash-coin me-1"></i>Loans
+            <i class="bi bi-cash-coin"></i><span>Loans</span>
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link <?= ($active_page ?? '') === 'investments' ? 'active fw-semibold' : '' ?>"
+        <li>
+          <a class="sb-link <?= ($active_page ?? '') === 'investments' ? 'active' : '' ?>"
              href="investments.php">
-            <i class="bi bi-graph-up-arrow me-1"></i>Investments
+            <i class="bi bi-graph-up-arrow"></i><span>Investments</span>
           </a>
         </li>
       </ul>
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link text-danger fw-semibold" href="logout.php">
-            <i class="bi bi-box-arrow-right me-1"></i>Logout
-          </a>
-        </li>
-      </ul>
+    </nav>
+
+    <div class="sb-footer">
+      <a href="logout.php" class="sb-logout">
+        <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+      </a>
     </div>
-  </div>
-</nav>
 
-<!-- Toast container -->
-<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+  </aside>
 
-<!-- Page content wrapper -->
-<div class="container-fluid px-3 px-md-4 py-4">
+  <!-- Mobile backdrop -->
+  <div class="sb-backdrop" id="sb-backdrop"></div>
+
+  <!-- ======================================================
+       Main area
+  ====================================================== -->
+  <div class="app-main">
+
+    <!-- Top bar -->
+    <header class="app-topbar">
+      <button class="topbar-toggle" id="sb-toggle" aria-label="Toggle navigation">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="topbar-crumb">
+        <i class="bi bi-house" style="font-size:.8rem;opacity:.45"></i>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-cur"><?= htmlspecialchars($page_title ?? 'MyFinance') ?></span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-avatar" title="Admin">A</div>
+    </header>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+    <!-- Page content -->
+    <main class="app-content">

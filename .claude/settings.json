@@ -5,7 +5,9 @@
       "Bash(php -l /home/raul-thinkpad/Documents/ledger/auth.php)",
       "Bash(php -l /home/raul-thinkpad/Documents/ledger/login.php)",
       "Bash(php -l /home/raul-thinkpad/Documents/ledger/index.php)",
-      "Bash(php -l /home/raul-thinkpad/Documents/ledger/expenses.php)"
+      "Bash(php -l /home/raul-thinkpad/Documents/ledger/expenses.php)",
+      "Read(//home/raul-thinkpad/Documents/docker-compose-lamp/**)",
+      "Bash(wc -l /home/raul-thinkpad/Documents/docker-compose-lamp/www/ledger/api/*.php)"
     ]
   }
 }

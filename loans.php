@@ -9,17 +9,11 @@ $active_page = 'loans';
 include 'header.php';
 ?>
 
-<div class="row align-items-center mb-3">
-  <div class="col">
-    <h5 class="fw-bold mb-0">
-      <i class="bi bi-cash-coin me-2 text-primary"></i>Loans
-    </h5>
-  </div>
-  <div class="col-auto">
-    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addLoanModal">
-      <i class="bi bi-plus-lg me-1"></i>Add Loan
-    </button>
-  </div>
+<div class="page-hdr">
+  <h5><i class="bi bi-cash-coin text-primary"></i>Loans</h5>
+  <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addLoanModal">
+    <i class="bi bi-plus-lg me-1"></i>Add Loan
+  </button>
 </div>
 
 <!-- ========== Summary cards ========== -->
@@ -264,9 +258,4 @@ async function deleteLoan(id) {
   } catch { showToast('Network error', 'danger'); }
 }
 
-function escHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
 </script>

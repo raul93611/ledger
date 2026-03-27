@@ -1,0 +1,114 @@
+/* ============================================================
+   MyFinance — Login Page Styles
+============================================================ */
+body {
+  font-family     : 'Manrope', system-ui, -apple-system, sans-serif;
+  background      : linear-gradient(135deg, #080e1c 0%, #0d1729 55%, #0c1f42 100%);
+  min-height      : 100vh;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  -webkit-font-smoothing: antialiased;
+}
+
+.login-wrap {
+  width   : 100%;
+  padding : 1.25rem;
+  display : flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-card {
+  width        : 100%;
+  max-width    : 400px;
+  background   : #ffffff;
+  border-radius: 20px;
+  box-shadow   : 0 24px 64px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.05);
+  padding      : 2.5rem 2.25rem;
+}
+
+.login-logo {
+  width           : 58px;
+  height          : 58px;
+  background      : linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border-radius   : 16px;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  margin          : 0 auto 1.25rem;
+  font-size       : 1.7rem;
+  color           : #fff;
+  box-shadow      : 0 8px 24px rgba(59,130,246,.45);
+}
+
+.login-title {
+  font-size    : 1.45rem;
+  font-weight  : 800;
+  color        : #0f172a;
+  text-align   : center;
+  margin-bottom: .2rem;
+  letter-spacing: -.2px;
+}
+
+.login-sub {
+  font-size    : .78rem;
+  color        : #94a3b8;
+  font-weight  : 600;
+  text-align   : center;
+  margin-bottom: 2rem;
+}
+
+.form-label {
+  font-weight: 700;
+  font-size  : .82rem;
+  color      : #374151;
+  margin-bottom: .4rem;
+}
+
+.form-control {
+  border-radius: 9px;
+  border-color : #e2e8f0;
+  font-size    : .875rem;
+  color        : #0f172a;
+  transition   : border-color .15s, box-shadow .15s;
+}
+
+.form-control:focus {
+  border-color: #3b82f6;
+  box-shadow  : 0 0 0 3px rgba(59,130,246,.15);
+}
+
+.input-group-text {
+  border-color: #e2e8f0;
+  background  : #f8fafc;
+  color       : #94a3b8;
+}
+
+.btn-login {
+  background   : linear-gradient(135deg, #3b82f6, #2563eb);
+  border       : none;
+  font-weight  : 700;
+  letter-spacing: .3px;
+  padding      : .75rem;
+  border-radius: 10px;
+  font-size    : .875rem;
+  transition   : transform .15s, box-shadow .15s, background .15s;
+  box-shadow   : 0 4px 14px rgba(59,130,246,.38);
+  color        : #fff;
+}
+
+.btn-login:hover {
+  transform : translateY(-1px);
+  box-shadow: 0 6px 20px rgba(59,130,246,.5);
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color     : #fff;
+}
+
+.btn-login:active { transform: translateY(0); }
+
+.alert {
+  border-radius: 10px;
+  font-size    : .83rem;
+  font-weight  : 600;
+}

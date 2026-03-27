@@ -248,9 +248,4 @@ async function deletePayment(id) {
   } catch { showToast('Network error', 'danger'); }
 }
 
-function escHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
 </script>

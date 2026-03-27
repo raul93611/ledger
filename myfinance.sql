@@ -81,7 +81,9 @@ CREATE TABLE IF NOT EXISTS `loan_payments` (
 CREATE TABLE IF NOT EXISTS `investments` (
   `id`              INT(11)       NOT NULL AUTO_INCREMENT,
   `name`            ENUM('stocks','delfi_stellar') NOT NULL,
-  `type`            ENUM('deposit','withdrawal')   NOT NULL,
+  `type`            ENUM('entry','valuation')      NOT NULL,
+  -- entry     = raw capital you put in
+  -- valuation = total current portfolio value (capital + gains)
   `amount`          DECIMAL(10,2) NOT NULL,
   `investment_date` DATE          NOT NULL,
   `notes`           TEXT                  DEFAULT NULL,
@@ -92,3 +94,10 @@ CREATE TABLE IF NOT EXISTS `investments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET foreign_key_checks = 1;
+
+-- --------------------------------------------------------
+-- Migration: run this if you already imported an older version
+-- --------------------------------------------------------
+-- ALTER TABLE `investments`
+--   MODIFY `type` ENUM('entry','valuation') NOT NULL
+--   COMMENT 'entry=capital put in, valuation=total current value';

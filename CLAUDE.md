@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Running the Application
+
+This app runs inside a Docker LAMP stack. Start it from the parent directory:
+
+```bash
+cd /home/raul-thinkpad/Documents/docker-compose-lamp
+docker compose up -d
+```
+
+- App: `http://localhost/ledger`
+- phpMyAdmin: `http://localhost:8080`
+- Login credentials: `admin` / `admin123` (set in `.env`)
+
+To check PHP syntax on a file:
+```bash
+docker exec <webserver_container> php -l /var/www/html/ledger/file.php
+```
+
+## Architecture Overview
+
+**Plain PHP, no framework.** Each page is a standalone PHP file that handles its own logic.
+
+### Request Flow
+
+1. Protected pages include `auth.php` (session guard → redirects to `login.php` if not authenticated)
+2. Pages include `header.php` (renders sidebar + opens main content div) and close with `footer.php`
+3. The UI is SPA-like: pages load data via AJAX from `api/` endpoints and render it with vanilla JS
+4. `footer.php` is not just a footer — it provides shared JS utilities used by all pages
+
+### Authentication
+
+- Single admin user defined in `.env` via `ADMIN_USER`/`ADMIN_PASS` constants (loaded in `config.php`)
+- The `users` DB table exists but is not used for authentication — credentials come from config
+- Session management: `$_SESSION['loggedin'] = true` set on login, checked by `auth.php`
+
+### Database Access
+
+- `config.php` provides a `getDB()` PDO singleton — always use this, never create new PDO instances
+- All queries must use prepared statements
+- Output must be escaped with `htmlspecialchars()` before rendering in HTML
+
+### API Endpoints (`api/`)
+
+Each API file handles multiple actions via `$_GET['action']` (GET) or `$_POST['action']` (POST). All return JSON. Authentication is checked at the top of each file (returns 401 JSON if unauthenticated).
+
+- `api/expenses.php` — actions: `list`, `summary`, `dashboard`, `add`, `update`, `delete`
+- `api/loans.php` — actions: `list`, `detail`, `dashboard`, `add`, `payment/add`, `delete`
+- `api/investments.php` — actions: `list`, `transactions`, `chart_data`, `add`, `delete`
+
+### Investment Data Model
+
+Investments use two record types per investment name (`stocks`, `delfi_stellar`):
+- `entry` — capital invested (raw deposits)
+- `valuation` — total portfolio value at a point in time (capital + gains)
+
+Revenue is computed as: latest valuation − sum of all entries. This is derived at query time, not stored.
+
+### Static Assets
+
+- `assets/css/app.css` — all app-wide styles (design tokens, layout, components). Linked in `header.php`.
+- `assets/css/login.css` — login page-only styles. Linked directly in `login.php`.
+- `assets/js/app.js` — all shared JS utilities. Loaded in `footer.php` after Bootstrap JS.
+
+`footer.php` closes the layout divs and loads Bootstrap JS, Chart.js, and `assets/js/app.js` in that order. Page-specific `<script>` blocks stay inline in each page file, after `include 'footer.php'`.
+
+### Shared JS Utilities (assets/js/app.js)
+
+Defines global JS helpers used across all pages:
+- `apiGet(url)` / `apiPost(url, data)` — fetch wrappers with error handling
+- `showToast(message, type)` — Bootstrap toast notifications (auto-dismiss 4s)
+- `fmtMoney(v, decimals)` / `fmtDate(d)` — formatting
+- `catBadge(cat)` / `currBadge(cur)` / `progressColor(pct)` — UI helpers
+- `CAT_LABELS`, `CAT_COLORS` — expense category display maps
+
+## Key Constraints
+
+- **No Composer/autoloading** — all PHP is procedural, no classes, no namespaces
+- **No CSRF protection** — forms POST directly without tokens
+- **Expense categories are an ENUM** in the DB (`rent`, `electricity`, `water`, `internet`, `gas`, `food`, `medical_insurance`, `extra`) — adding a new category requires a schema migration
+- **Investment names are an ENUM** in the DB (`stocks`, `delfi_stellar`) — same applies

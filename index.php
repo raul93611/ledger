@@ -9,129 +9,139 @@ $active_page = 'dashboard';
 include 'header.php';
 ?>
 
-<div class="row mb-3">
-  <div class="col">
-    <h5 class="fw-bold mb-0">
-      <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
-    </h5>
-    <p class="text-muted small mb-0" id="dashboard-period">Loading…</p>
+<!-- ======================================================
+     Expenses row
+====================================================== -->
+<p class="section-label"><i class="bi bi-receipt"></i>This Month's Expenses &nbsp;<span id="dashboard-period" class="text-muted fw-normal" style="text-transform:none;letter-spacing:0"></span></p>
+
+<div class="row g-3 mb-4">
+  <!-- Paid -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#1cb35b">
+        <i class="bi bi-check2-circle"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Paid</span>
+        <span class="info-box-number" id="exp-paid">—</span>
+        <span class="info-box-sub"  id="exp-paid-count"></span>
+      </div>
+    </div>
+  </div>
+  <!-- Pending -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#f59e0b">
+        <i class="bi bi-clock"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Pending</span>
+        <span class="info-box-number" id="exp-pending">—</span>
+        <span class="info-box-sub"  id="exp-pending-count"></span>
+      </div>
+    </div>
+  </div>
+  <!-- Total -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#0d6efd">
+        <i class="bi bi-receipt"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Total</span>
+        <span class="info-box-number" id="exp-total">—</span>
+        <span class="info-box-sub"  id="exp-total-count"></span>
+      </div>
+    </div>
+  </div>
+  <!-- Link -->
+  <div class="col-6 col-xl-3 d-flex">
+    <a href="expenses.php" class="small-box flex-grow-1" style="background:linear-gradient(135deg,#0d6efd,#0a58ca)">
+      <div class="inner">
+        <h3 style="font-size:1.1rem">View All</h3>
+        <p>Expenses</p>
+      </div>
+      <i class="bi bi-arrow-right-circle box-icon"></i>
+      <span class="small-box-footer">Go to Expenses <i class="bi bi-chevron-right"></i></span>
+    </a>
   </div>
 </div>
 
-<!-- ========== Expenses row ========== -->
+<!-- ======================================================
+     Loans row
+====================================================== -->
+<p class="section-label"><i class="bi bi-cash-coin"></i>Outstanding Loans</p>
+
 <div class="row g-3 mb-4">
-  <div class="col-12">
-    <h6 class="text-uppercase text-muted fw-bold small mb-2 ps-1">
-      <i class="bi bi-receipt me-1"></i>This Month's Expenses
-    </h6>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-success border-4">
-      <div class="card-body">
-        <div class="stat-label">Paid</div>
-        <div class="stat-value text-success" id="exp-paid">—</div>
-        <small class="text-muted" id="exp-paid-count"></small>
+  <!-- USD -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#059669">
+        <i class="bi bi-currency-dollar"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Remaining <span class="badge bg-success ms-1">USD</span></span>
+        <span class="info-box-number" id="loan-usd-remaining">—</span>
+        <span class="info-box-sub"   id="loan-usd-meta"></span>
       </div>
     </div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-warning border-4">
-      <div class="card-body">
-        <div class="stat-label">Pending</div>
-        <div class="stat-value text-warning" id="exp-pending">—</div>
-        <small class="text-muted" id="exp-pending-count"></small>
+  <!-- Bs -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#2563eb">
+        <i class="bi bi-cash"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Remaining <span class="badge bg-primary ms-1">Bs</span></span>
+        <span class="info-box-number" id="loan-bs-remaining">—</span>
+        <span class="info-box-sub"   id="loan-bs-meta"></span>
       </div>
     </div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-primary border-4">
-      <div class="card-body">
-        <div class="stat-label">Total</div>
-        <div class="stat-value text-primary" id="exp-total">—</div>
-        <small class="text-muted" id="exp-total-count"></small>
+  <!-- Count -->
+  <div class="col-6 col-xl-3">
+    <div class="info-box">
+      <span class="info-box-icon" style="background:#7c3aed">
+        <i class="bi bi-people"></i>
+      </span>
+      <div class="info-box-content">
+        <span class="info-box-text">Total Loans</span>
+        <span class="info-box-number" id="loan-count">—</span>
+        <span class="info-box-sub">All currencies</span>
       </div>
     </div>
   </div>
-  <div class="col-6 col-md-3 d-flex align-items-stretch">
-    <div class="card h-100 w-100 bg-light border-0">
-      <div class="card-body d-flex flex-column justify-content-center">
-        <a href="expenses.php" class="btn btn-outline-primary btn-sm">
-          <i class="bi bi-arrow-right me-1"></i>View Expenses
-        </a>
+  <!-- Link -->
+  <div class="col-6 col-xl-3 d-flex">
+    <a href="loans.php" class="small-box flex-grow-1" style="background:linear-gradient(135deg,#059669,#047857)">
+      <div class="inner">
+        <h3 style="font-size:1.1rem">View All</h3>
+        <p>Loans</p>
       </div>
-    </div>
+      <i class="bi bi-arrow-right-circle box-icon"></i>
+      <span class="small-box-footer">Go to Loans <i class="bi bi-chevron-right"></i></span>
+    </a>
   </div>
 </div>
 
-<!-- ========== Loans row ========== -->
-<div class="row g-3 mb-4">
-  <div class="col-12">
-    <h6 class="text-uppercase text-muted fw-bold small mb-2 ps-1">
-      <i class="bi bi-cash-coin me-1"></i>Outstanding Loans
-    </h6>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-success border-4">
-      <div class="card-body">
-        <div class="stat-label">Remaining <span class="badge bg-success ms-1">USD</span></div>
-        <div class="stat-value text-success" id="loan-usd-remaining">—</div>
-        <small class="text-muted" id="loan-usd-meta"></small>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-primary border-4">
-      <div class="card-body">
-        <div class="stat-label">Remaining <span class="badge bg-primary ms-1">Bs</span></div>
-        <div class="stat-value text-primary" id="loan-bs-remaining">—</div>
-        <small class="text-muted" id="loan-bs-meta"></small>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-secondary border-4">
-      <div class="card-body">
-        <div class="stat-label">Total Loaned</div>
-        <div class="stat-value text-secondary" id="loan-total-loaned">—</div>
-        <small class="text-muted">All currencies</small>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3 d-flex align-items-stretch">
-    <div class="card h-100 w-100 bg-light border-0">
-      <div class="card-body d-flex flex-column justify-content-center">
-        <a href="loans.php" class="btn btn-outline-success btn-sm">
-          <i class="bi bi-arrow-right me-1"></i>View Loans
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- ======================================================
+     Investments row
+====================================================== -->
+<p class="section-label"><i class="bi bi-graph-up-arrow"></i>Investments</p>
 
-<!-- ========== Investments row ========== -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-2" id="investments-dash">
   <div class="col-12">
-    <h6 class="text-uppercase text-muted fw-bold small mb-2 ps-1">
-      <i class="bi bi-graph-up-arrow me-1"></i>Investments
-    </h6>
-  </div>
-  <div id="investments-dash" class="col-12">
-    <div class="text-muted small"><?= spinnerHtml() ?? '' ?></div>
+    <div class="text-center py-4 text-muted small">
+      <div class="spinner-border spinner-border-sm me-1" role="status"></div> Loading…
+    </div>
   </div>
 </div>
 
 <?php include 'footer.php'; ?>
 
 <script>
-function spinnerHtml() {
-  return `<div class="text-center py-3 text-muted small">
-    <div class="spinner-border spinner-border-sm me-1"></div> Loading…
-  </div>`;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  loadDashboard();
-});
+document.addEventListener('DOMContentLoaded', loadDashboard);
 
 async function loadDashboard() {
   try {
@@ -140,7 +150,6 @@ async function loadDashboard() {
       apiGet('api/loans.php?action=dashboard'),
       apiGet('api/investments.php?action=dashboard')
     ]);
-
     renderExpenses(expData);
     renderLoans(loanData);
     renderInvestments(invData);
@@ -149,91 +158,97 @@ async function loadDashboard() {
   }
 }
 
+/* ---- Expenses ---- */
 function renderExpenses(d) {
-  const month = (new Date()).getMonth() + 1;
-  const year  = (new Date()).getFullYear();
-  document.getElementById('dashboard-period').textContent =
-    MONTHS[month] + ' ' + year;
+  const m = new Date().getMonth() + 1;
+  const y = new Date().getFullYear();
+  document.getElementById('dashboard-period').textContent = `— ${MONTHS[m]} ${y}`;
 
   const paid    = parseFloat(d.total_paid    || 0);
   const pending = parseFloat(d.total_pending || 0);
 
   document.getElementById('exp-paid').textContent         = 'Bs ' + fmtMoney(paid);
-  document.getElementById('exp-paid-count').textContent   = d.count_paid + ' items';
+  document.getElementById('exp-paid-count').textContent   = (d.count_paid    || 0) + ' items';
   document.getElementById('exp-pending').textContent      = 'Bs ' + fmtMoney(pending);
-  document.getElementById('exp-pending-count').textContent= d.count_pending + ' items';
+  document.getElementById('exp-pending-count').textContent= (d.count_pending || 0) + ' items';
   document.getElementById('exp-total').textContent        = 'Bs ' + fmtMoney(paid + pending);
-  document.getElementById('exp-total-count').textContent  = d.total_count + ' total items';
+  document.getElementById('exp-total-count').textContent  = (d.total_count   || 0) + ' total';
 }
 
+/* ---- Loans ---- */
 function renderLoans(d) {
   const usd = d['USD'] || {};
   const bs  = d['Bs']  || {};
 
-  document.getElementById('loan-usd-remaining').textContent =
-    usd.remaining != null ? '$ ' + fmtMoney(usd.remaining) : '$ 0.00';
-  document.getElementById('loan-usd-meta').textContent =
-    usd.loan_count ? usd.loan_count + ' loan(s)' : 'No loans';
-
-  document.getElementById('loan-bs-remaining').textContent =
-    bs.remaining != null ? 'Bs ' + fmtMoney(bs.remaining) : 'Bs 0.00';
-  document.getElementById('loan-bs-meta').textContent =
-    bs.loan_count ? bs.loan_count + ' loan(s)' : 'No loans';
-
-  // Total loaned across both currencies (just count row totals for summary)
-  const totalLoans = (parseInt(usd.loan_count || 0)) + (parseInt(bs.loan_count || 0));
-  document.getElementById('loan-total-loaned').textContent = totalLoans + ' loan(s)';
+  document.getElementById('loan-usd-remaining').textContent = '$ '  + fmtMoney(usd.remaining || 0);
+  document.getElementById('loan-usd-meta').textContent      = (usd.loan_count || 0) + ' loan(s)';
+  document.getElementById('loan-bs-remaining').textContent  = 'Bs ' + fmtMoney(bs.remaining  || 0);
+  document.getElementById('loan-bs-meta').textContent       = (bs.loan_count  || 0) + ' loan(s)';
+  document.getElementById('loan-count').textContent         =
+    ((+usd.loan_count || 0) + (+bs.loan_count || 0)) + ' total';
 }
 
+/* ---- Investments ---- */
 function renderInvestments(rows) {
   const container = document.getElementById('investments-dash');
-  if (!rows || rows.length === 0) {
-    container.innerHTML = '<p class="text-muted small">No investment data yet.</p>';
+
+  if (!rows || !rows.length) {
+    container.innerHTML = '<div class="col-12"><p class="text-muted small">No investment data yet.</p></div>';
     return;
   }
 
-  const labels = { stocks: 'Stocks', delfi_stellar: 'Delfi Stellar' };
-  const colors = { stocks: 'border-info', delfi_stellar: 'border-warning' };
-  const textColors = { stocks: 'text-info', delfi_stellar: 'text-warning' };
+  const meta = {
+    stocks        : { label: 'Stocks',       gradient: 'linear-gradient(135deg,#0dcaf0,#0aa8c7)', icon: 'bi-graph-up-arrow' },
+    delfi_stellar : { label: 'Delfi Stellar', gradient: 'linear-gradient(135deg,#f59e0b,#d97706)', icon: 'bi-stars'          }
+  };
 
-  let html = '<div class="row g-3">';
+  let html = '';
+
   rows.forEach(r => {
-    const balance  = parseFloat(r.balance || 0);
-    const dep      = parseFloat(r.total_deposited || 0);
-    const wdraw    = parseFloat(r.total_withdrawn  || 0);
-    const pl       = balance - dep;
-    const plClass  = pl >= 0 ? 'text-success' : 'text-danger';
-    const plPrefix = pl >= 0 ? '+' : '';
-    const col      = colors[r.name] || 'border-secondary';
-    const txt      = textColors[r.name] || 'text-secondary';
-    const lbl      = labels[r.name] || r.name;
+    const m         = meta[r.name] || { label: r.name, gradient: 'linear-gradient(135deg,#6c757d,#495057)', icon: 'bi-bar-chart' };
+    const capital   = parseFloat(r.total_capital  || 0);
+    const valuation = r.current_value != null ? parseFloat(r.current_value) : null;
+    const revenue   = r.revenue       != null ? parseFloat(r.revenue)       : null;
+    const revPct    = r.revenue_pct   != null ? parseFloat(r.revenue_pct)   : null;
+
+    const noVal  = valuation === null;
+    const revCls = revenue === null ? '' : (revenue >= 0 ? 'text-success' : 'text-danger');
+    const revPfx = revenue != null && revenue >= 0 ? '+' : '';
 
     html += `
-      <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100 border-start ${col} border-4">
-          <div class="card-body">
-            <div class="stat-label">${lbl}</div>
-            <div class="stat-value ${txt}">$ ${fmtMoney(balance)}</div>
-            <div class="d-flex gap-3 mt-2 small text-muted">
-              <span><i class="bi bi-arrow-down-circle text-success me-1"></i>${fmtMoney(dep)}</span>
-              <span><i class="bi bi-arrow-up-circle text-danger me-1"></i>${fmtMoney(wdraw)}</span>
-              <span class="${plClass} fw-semibold">${plPrefix}${fmtMoney(pl)}</span>
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="small-box" style="background:${m.gradient}">
+          <div class="inner">
+            <h3>${noVal ? '—' : '$ ' + fmtMoney(valuation)}</h3>
+            <p>${m.label}</p>
+            <div class="mt-2 d-flex flex-wrap gap-3" style="font-size:.75rem;opacity:.9">
+              <span><i class="bi bi-plus-circle me-1"></i>$ ${fmtMoney(capital)} in</span>
+              ${revenue !== null
+                ? `<span class="fw-bold">${revPfx}$ ${fmtMoney(Math.abs(revenue))} (${revPfx}${fmtMoney(Math.abs(revPct || 0))}%)</span>`
+                : ''}
             </div>
           </div>
+          <i class="bi ${m.icon} box-icon"></i>
+          <a href="investments.php" class="small-box-footer">
+            View details <i class="bi bi-chevron-right"></i>
+          </a>
         </div>
       </div>`;
   });
+
+  /* "View all" tile */
   html += `
-    <div class="col-12 col-md-6 col-lg-4 d-flex align-items-stretch">
-      <div class="card h-100 w-100 bg-light border-0">
-        <div class="card-body d-flex flex-column justify-content-center">
-          <a href="investments.php" class="btn btn-outline-warning btn-sm">
-            <i class="bi bi-arrow-right me-1"></i>View Investments
-          </a>
+    <div class="col-12 col-md-6 col-xl-4 d-flex">
+      <a href="investments.php"
+         class="small-box flex-grow-1" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+        <div class="inner">
+          <h3 style="font-size:1.1rem">View All</h3>
+          <p>Investments</p>
         </div>
-      </div>
-    </div>
-  </div>`;
+        <i class="bi bi-arrow-right-circle box-icon"></i>
+        <span class="small-box-footer">Go to Investments <i class="bi bi-chevron-right"></i></span>
+      </a>
+    </div>`;
 
   container.innerHTML = html;
 }
