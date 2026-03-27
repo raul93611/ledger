@@ -12,3 +12,6 @@ Thumbs.db
 
 # PHP artifacts
 *.log
+
+# Claude Code assistant memory — local only
+memory/
