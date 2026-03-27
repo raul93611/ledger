@@ -16,8 +16,8 @@ include 'header.php';
 
 <div class="row g-3 mb-4">
   <!-- Paid -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#1cb35b">
         <i class="bi bi-check2-circle"></i>
       </span>
@@ -29,8 +29,8 @@ include 'header.php';
     </div>
   </div>
   <!-- Pending -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#f59e0b">
         <i class="bi bi-clock"></i>
       </span>
@@ -42,8 +42,8 @@ include 'header.php';
     </div>
   </div>
   <!-- Total -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#0d6efd">
         <i class="bi bi-receipt"></i>
       </span>
@@ -74,8 +74,8 @@ include 'header.php';
 
 <div class="row g-3 mb-4">
   <!-- USD -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#059669">
         <i class="bi bi-currency-dollar"></i>
       </span>
@@ -87,8 +87,8 @@ include 'header.php';
     </div>
   </div>
   <!-- Bs -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#2563eb">
         <i class="bi bi-cash"></i>
       </span>
@@ -100,8 +100,8 @@ include 'header.php';
     </div>
   </div>
   <!-- Count -->
-  <div class="col-6 col-xl-3">
-    <div class="info-box">
+  <div class="col-6 col-xl-3 d-flex">
+    <div class="info-box flex-grow-1">
       <span class="info-box-icon" style="background:#7c3aed">
         <i class="bi bi-people"></i>
       </span>

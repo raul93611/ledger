@@ -58,7 +58,7 @@ include 'header.php';
     <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>All Loans</span>
   </div>
   <div class="table-responsive">
-    <table class="table table-hover mb-0 small align-middle">
+    <table class="table table-hover mb-0 small align-middle loans-table">
       <thead class="table-light">
         <tr>
           <th>Borrower</th>
@@ -186,19 +186,19 @@ function renderLoans(loans) {
     const rowClass = isRepaid ? 'table-success' : '';
 
     return `<tr class="${rowClass} cursor-pointer" onclick="window.location='loan-detail.php?id=${l.id}'">
-      <td>
+      <td data-col="name">
         <div class="fw-semibold">${escHtml(l.borrower_name)}</div>
         ${l.notes ? `<small class="text-muted">${escHtml(l.notes.substring(0,40))}${l.notes.length > 40 ? '…' : ''}</small>` : ''}
       </td>
-      <td>${currBadge(l.currency)}</td>
-      <td class="text-end fw-semibold">${fmtMoney(total)}</td>
-      <td class="text-end text-success">${fmtMoney(paid)}</td>
-      <td class="text-end ${isRepaid ? 'text-success' : 'text-danger'} fw-semibold">
+      <td data-col="currency">${currBadge(l.currency)}</td>
+      <td data-col="total" class="text-end fw-semibold">${fmtMoney(total)}</td>
+      <td data-col="paid" class="text-end text-success">${fmtMoney(paid)}</td>
+      <td data-col="remaining" class="text-end ${isRepaid ? 'text-success' : 'text-danger'} fw-semibold">
         ${isRepaid
           ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Repaid</span>'
           : fmtMoney(remaining)}
       </td>
-      <td>
+      <td data-col="progress">
         <div class="progress">
           <div class="progress-bar ${barClass}" role="progressbar"
                style="width:${pct}%" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
@@ -206,8 +206,8 @@ function renderLoans(loans) {
         </div>
         <small class="text-muted">${pct}%</small>
       </td>
-      <td class="text-nowrap">${fmtDate(l.start_date)}</td>
-      <td class="text-center text-nowrap" onclick="event.stopPropagation()">
+      <td data-col="since" class="text-nowrap">${fmtDate(l.start_date)}</td>
+      <td data-col="actions" class="text-center text-nowrap" onclick="event.stopPropagation()">
         <a href="loan-detail.php?id=${l.id}" class="btn btn-outline-primary btn-sm py-0">
           <i class="bi bi-eye"></i>
         </a>

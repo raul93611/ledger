@@ -78,6 +78,31 @@ try {
             exit;
         }
 
+        // --- monthly_chart: totals grouped by month for a date range ---
+        if ($action === 'monthly_chart') {
+            $from_year  = filter_input(INPUT_GET, 'from_year',  FILTER_VALIDATE_INT);
+            $from_month = filter_input(INPUT_GET, 'from_month', FILTER_VALIDATE_INT);
+            $to_year    = filter_input(INPUT_GET, 'to_year',    FILTER_VALIDATE_INT);
+            $to_month   = filter_input(INPUT_GET, 'to_month',   FILTER_VALIDATE_INT);
+
+            $from_key = ($from_year * 12) + $from_month;
+            $to_key   = ($to_year   * 12) + $to_month;
+
+            $stmt = $db->prepare(
+                'SELECT year, month,
+                        SUM(amount) AS total,
+                        SUM(CASE WHEN paid_at IS NOT NULL THEN amount ELSE 0 END) AS paid,
+                        SUM(CASE WHEN paid_at IS NULL     THEN amount ELSE 0 END) AS pending
+                 FROM expenses
+                 WHERE (year * 12 + month) >= ? AND (year * 12 + month) <= ?
+                 GROUP BY year, month
+                 ORDER BY year ASC, month ASC'
+            );
+            $stmt->execute([$from_key, $to_key]);
+            echo json_encode($stmt->fetchAll());
+            exit;
+        }
+
         // --- dashboard: this month's paid vs pending ---
         if ($action === 'dashboard') {
             $month = (int) date('n');

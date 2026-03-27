@@ -19,12 +19,39 @@ $now_year  = (int) date('Y');
   </button>
 </div>
 
-<!-- ========== Filters ========== -->
+<!-- ========== Monthly trend chart ========== -->
 <div class="card mb-4">
-  <div class="card-body pb-2">
-    <div class="row g-2 align-items-end">
-      <div class="col-6 col-sm-3 col-md-2">
-        <label class="form-label small fw-semibold mb-1">Month</label>
+  <div class="card-header bg-white d-flex align-items-center justify-content-between py-2 flex-wrap gap-2">
+    <span class="fw-semibold small"><i class="bi bi-bar-chart-line me-1"></i>Monthly Trend</span>
+    <div class="btn-group btn-group-sm" id="chart-range-btns">
+      <button class="btn btn-outline-secondary" onclick="loadChart('last3')" data-range="last3">Last 3M</button>
+      <button class="btn btn-outline-secondary" onclick="loadChart('last6')" data-range="last6">Last 6M</button>
+      <button class="btn btn-outline-secondary" onclick="loadChart('last12')" data-range="last12">Last 12M</button>
+      <button class="btn btn-outline-secondary active" onclick="loadChart('year')" data-range="year">This Year</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="position:relative;height:260px">
+      <canvas id="monthly-chart"></canvas>
+    </div>
+    <p class="text-center text-muted small mt-2 mb-0" id="chart-empty" style="display:none">
+      No expense data for this period.
+    </p>
+  </div>
+</div>
+
+<!-- ========== Expense list ========== -->
+<div class="card mb-4">
+  <div class="card-header bg-white py-2">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-2">
+    <!-- Title -->
+    <div class="d-flex align-items-center gap-2 me-auto">
+      <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>Expense List</span>
+      <span class="badge bg-secondary" id="expense-count">—</span>
+    </div>
+    <!-- Filter controls -->
+    <div class="row g-2">
+      <div class="col-8 col-md-auto">
         <select id="f-month" class="form-select form-select-sm">
           <?php for ($m = 1; $m <= 12; $m++): ?>
             <option value="<?= $m ?>" <?= $m == $now_month ? 'selected' : '' ?>>
@@ -33,16 +60,14 @@ $now_year  = (int) date('Y');
           <?php endfor; ?>
         </select>
       </div>
-      <div class="col-6 col-sm-3 col-md-2">
-        <label class="form-label small fw-semibold mb-1">Year</label>
+      <div class="col-4 col-md-auto">
         <select id="f-year" class="form-select form-select-sm">
           <?php for ($y = $now_year + 1; $y >= $now_year - 4; $y--): ?>
             <option value="<?= $y ?>" <?= $y == $now_year ? 'selected' : '' ?>><?= $y ?></option>
           <?php endfor; ?>
         </select>
       </div>
-      <div class="col-8 col-sm-4 col-md-3">
-        <label class="form-label small fw-semibold mb-1">Category</label>
+      <div class="col col-md-auto">
         <select id="f-category" class="form-select form-select-sm">
           <option value="all">All categories</option>
           <option value="rent">Rent</option>
@@ -55,20 +80,13 @@ $now_year  = (int) date('Y');
           <option value="extra">Extra</option>
         </select>
       </div>
-      <div class="col-4 col-sm-2 col-md-2">
+      <div class="col-auto">
         <button class="btn btn-outline-primary btn-sm w-100" onclick="loadExpenses()">
           <i class="bi bi-funnel me-1"></i>Filter
         </button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ========== Expense list ========== -->
-<div class="card mb-4">
-  <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
-    <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>Expense List</span>
-    <span class="badge bg-secondary" id="expense-count">—</span>
+    </div><!-- /.d-flex flex-column -->
   </div>
   <div class="table-responsive">
     <table class="table table-hover mb-0 small" id="expense-table">
@@ -77,9 +95,9 @@ $now_year  = (int) date('Y');
           <th>Category</th>
           <th>Description</th>
           <th class="text-end">Amount</th>
-          <th>Period</th>
+          <th class="d-none d-md-table-cell">Period</th>
           <th>Status</th>
-          <th>Paid On</th>
+          <th class="d-none d-md-table-cell">Paid On</th>
           <th class="text-center">Actions</th>
         </tr>
       </thead>
@@ -88,30 +106,7 @@ $now_year  = (int) date('Y');
           <div class="spinner-border spinner-border-sm me-1"></div> Loading…
         </td></tr>
       </tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ========== Monthly summary by category ========== -->
-<div class="card mb-4">
-  <div class="card-header bg-white py-2">
-    <span class="fw-semibold small"><i class="bi bi-bar-chart me-1"></i>Monthly Summary by Category</span>
-  </div>
-  <div class="table-responsive">
-    <table class="table table-sm mb-0 small">
-      <thead class="table-light">
-        <tr>
-          <th>Category</th>
-          <th class="text-end">Total</th>
-          <th class="text-end">Paid</th>
-          <th class="text-end">Pending</th>
-          <th>Items</th>
-        </tr>
-      </thead>
-      <tbody id="summary-tbody">
-        <tr><td colspan="5" class="text-center py-3 text-muted">Apply a filter above</td></tr>
-      </tbody>
-      <tfoot id="summary-tfoot" class="table-light fw-bold"></tfoot>
+      <tfoot id="expense-tfoot" class="table-light fw-bold small"></tfoot>
     </table>
   </div>
 </div>
@@ -196,7 +191,7 @@ $now_year  = (int) date('Y');
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   loadExpenses();
-  loadSummary();
+  loadChart('year');
 });
 
 // ---- Load expense list ----
@@ -215,7 +210,6 @@ async function loadExpenses() {
     );
     document.getElementById('expense-count').textContent = rows.length;
     renderExpenses(rows);
-    loadSummary();
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Failed to load</td></tr>';
   }
@@ -223,10 +217,24 @@ async function loadExpenses() {
 
 function renderExpenses(rows) {
   const tbody = document.getElementById('expense-tbody');
+  const tfoot = document.getElementById('expense-tfoot');
+
   if (!rows.length) {
     tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No expenses found.</td></tr>';
+    tfoot.innerHTML = '';
     return;
   }
+
+  // Compute totals per currency
+  const totals = {};
+  rows.forEach(r => {
+    const cur = r.currency || 'Bs';
+    if (!totals[cur]) totals[cur] = { total: 0, paid: 0, pending: 0 };
+    const amt = parseFloat(r.amount || 0);
+    totals[cur].total += amt;
+    if (r.paid_at) totals[cur].paid += amt;
+    else           totals[cur].pending += amt;
+  });
 
   tbody.innerHTML = rows.map(r => {
     const paid     = !!r.paid_at;
@@ -244,13 +252,13 @@ function renderExpenses(rows) {
          </button>`;
 
     return `<tr class="${rowClass}">
-      <td>${catBadge(r.category)}</td>
-      <td>${r.description ? escHtml(r.description) : '<span class="text-muted">—</span>'}</td>
-      <td class="text-end fw-semibold">${fmtMoney(r.amount)} ${currBadge(r.currency)}</td>
-      <td class="text-nowrap">${MONTHS[parseInt(r.month)]} ${r.year}</td>
-      <td>${statusBadge}</td>
-      <td class="text-nowrap">${fmtDate(r.paid_at)}</td>
-      <td class="text-center text-nowrap">
+      <td data-col="category">${catBadge(r.category)}</td>
+      <td data-col="description">${r.description ? escHtml(r.description) : '<span class="text-muted">—</span>'}</td>
+      <td data-col="amount" class="text-end fw-semibold text-nowrap">${fmtMoney(r.amount)} ${currBadge(r.currency)}</td>
+      <td data-col="period" class="text-nowrap d-none d-md-table-cell">${MONTHS[parseInt(r.month)]} ${r.year}</td>
+      <td data-col="status">${statusBadge}</td>
+      <td data-col="paidon" class="text-nowrap d-none d-md-table-cell">${fmtDate(r.paid_at)}</td>
+      <td data-col="actions" class="text-center text-nowrap">
         ${paidBtn}
         <button class="btn btn-outline-danger btn-sm py-0 ms-1"
                 onclick="deleteExpense(${r.id})" title="Delete">
@@ -259,66 +267,17 @@ function renderExpenses(rows) {
       </td>
     </tr>`;
   }).join('');
-}
 
-// ---- Load summary ----
-async function loadSummary() {
-  const month = document.getElementById('f-month').value;
-  const year  = document.getElementById('f-year').value;
-
-  try {
-    const rows = await apiGet(
-      `api/expenses.php?action=summary&month=${month}&year=${year}`
-    );
-    renderSummary(rows);
-  } catch {}
-}
-
-function renderSummary(rows) {
-  const tbody = document.getElementById('summary-tbody');
-  const tfoot = document.getElementById('summary-tfoot');
-
-  if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No data</td></tr>';
-    tfoot.innerHTML = '';
-    return;
-  }
-
-  let totTotal = 0, totPaid = 0, totPending = 0, totCount = 0;
-  tbody.innerHTML = rows.map(r => {
-    const total   = parseFloat(r.total   || 0);
-    const paid    = parseFloat(r.paid    || 0);
-    const pending = parseFloat(r.pending || 0);
-    totTotal   += total;
-    totPaid    += paid;
-    totPending += pending;
-    totCount   += parseInt(r.count);
-
-    const pct = total > 0 ? Math.round((paid / total) * 100) : 0;
-    return `<tr>
-      <td>${catBadge(r.category)}</td>
-      <td class="text-end">${fmtMoney(total)}</td>
-      <td class="text-end text-success">${fmtMoney(paid)}</td>
-      <td class="text-end text-warning">${fmtMoney(pending)}</td>
-      <td>
-        <div class="d-flex align-items-center gap-2">
-          <span class="text-muted">${r.count}</span>
-          <div class="progress flex-grow-1" style="max-width:60px">
-            <div class="progress-bar bg-success" style="width:${pct}%"></div>
-          </div>
-          <small class="text-muted">${pct}%</small>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
-
-  tfoot.innerHTML = `<tr>
-    <td>Total</td>
-    <td class="text-end">${fmtMoney(totTotal)}</td>
-    <td class="text-end text-success">${fmtMoney(totPaid)}</td>
-    <td class="text-end text-warning">${fmtMoney(totPending)}</td>
-    <td>${totCount} items</td>
-  </tr>`;
+  tfoot.innerHTML = Object.entries(totals).map(([cur, t]) => `
+    <tr>
+      <td>Total</td>
+      <td></td>
+      <td class="text-end text-nowrap">${fmtMoney(t.total)} ${currBadge(cur)}</td>
+      <td class="d-none d-md-table-cell"></td>
+      <td class="text-nowrap"><span class="text-success me-2">Paid ${fmtMoney(t.paid)}</span></td>
+      <td class="d-none d-md-table-cell"></td>
+      <td></td>
+    </tr>`).join('');
 }
 
 // ---- Add expense ----
@@ -365,6 +324,130 @@ async function unmarkPaid(id) {
     if (res.success) { showToast('Marked as unpaid'); loadExpenses(); }
     else showToast(res.error || 'Error', 'danger');
   } catch { showToast('Network error', 'danger'); }
+}
+
+// ---- Monthly trend chart ----
+let monthlyChart = null;
+
+function chartDateRange(range) {
+  const now   = new Date();
+  const toY   = now.getFullYear();
+  const toM   = now.getMonth() + 1;
+  let fromY, fromM;
+
+  if (range === 'year') {
+    fromY = toY; fromM = 1;
+  } else if (range === 'last3') {
+    const d = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    fromY = d.getFullYear(); fromM = d.getMonth() + 1;
+  } else if (range === 'last6') {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    fromY = d.getFullYear(); fromM = d.getMonth() + 1;
+  } else { // last12
+    const d = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+    fromY = d.getFullYear(); fromM = d.getMonth() + 1;
+  }
+  return { fromY, fromM, toY, toM };
+}
+
+async function loadChart(range) {
+  // Update active button
+  document.querySelectorAll('#chart-range-btns button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.range === range);
+  });
+
+  const { fromY, fromM, toY, toM } = chartDateRange(range);
+
+  try {
+    const rows = await apiGet(
+      `api/expenses.php?action=monthly_chart&from_year=${fromY}&from_month=${fromM}&to_year=${toY}&to_month=${toM}`
+    );
+    renderMonthlyChart(rows, fromY, fromM, toY, toM);
+  } catch {}
+}
+
+function renderMonthlyChart(rows, fromY, fromM, toY, toM) {
+  const canvas = document.getElementById('monthly-chart');
+  const empty  = document.getElementById('chart-empty');
+
+  // Build a map from "YYYY-M" → row for fast lookup
+  const dataMap = {};
+  rows.forEach(r => { dataMap[`${r.year}-${r.month}`] = r; });
+
+  // Generate all months in range as labels
+  const labels  = [];
+  const totals  = [];
+  const paids   = [];
+  const pending = [];
+
+  let y = fromY, m = fromM;
+  while (y < toY || (y === toY && m <= toM)) {
+    const key = `${y}-${m}`;
+    const r   = dataMap[key];
+    labels.push(MONTHS[m] + (y !== new Date().getFullYear() ? ` '${String(y).slice(2)}` : ''));
+    totals.push(r ? parseFloat(r.total)   : 0);
+    paids.push( r ? parseFloat(r.paid)    : 0);
+    pending.push(r ? parseFloat(r.pending): 0);
+
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+
+  const hasData = totals.some(v => v > 0);
+  canvas.style.display = hasData ? 'block' : 'none';
+  empty.style.display  = hasData ? 'none'  : 'block';
+  if (!hasData) return;
+
+  if (monthlyChart) monthlyChart.destroy();
+
+  monthlyChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label          : 'Paid',
+          data           : paids,
+          backgroundColor: 'rgba(16,185,129,.75)',
+          borderRadius   : 4,
+          stack          : 'total'
+        },
+        {
+          label          : 'Pending',
+          data           : pending,
+          backgroundColor: 'rgba(245,158,11,.65)',
+          borderRadius   : 4,
+          stack          : 'total'
+        }
+      ]
+    },
+    options: {
+      responsive         : true,
+      maintainAspectRatio: false,
+      interaction        : { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          display : true,
+          position: 'bottom',
+          labels  : { boxWidth: 12, font: { size: 11 } }
+        },
+        tooltip: {
+          callbacks: {
+            label : ctx  => ` ${ctx.dataset.label}: Bs ${fmtMoney(ctx.parsed.y)}`,
+            footer: items => ` Total: Bs ${fmtMoney(items.reduce((s, i) => s + i.parsed.y, 0))}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: {
+          stacked: true,
+          grid   : { color: 'rgba(0,0,0,.05)' },
+          ticks  : { callback: v => 'Bs ' + fmtMoney(v), font: { size: 10 } }
+        }
+      }
+    }
+  });
 }
 
 // ---- Delete expense ----

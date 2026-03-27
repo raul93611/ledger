@@ -65,7 +65,13 @@ $investments = [
   <div class="card-body p-0">
     <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
       <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>History</span>
-      <span class="badge bg-secondary" id="tx-count-<?= $key ?>">—</span>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-secondary" id="tx-count-<?= $key ?>">—</span>
+        <button class="btn btn-outline-secondary btn-sm py-0 px-2" id="tx-toggle-<?= $key ?>"
+                style="display:none;font-size:.72rem" onclick="toggleHistory('<?= $key ?>')">
+          Show all
+        </button>
+      </div>
     </div>
     <div class="table-responsive">
       <table class="table table-hover table-sm mb-0 small align-middle">
@@ -289,16 +295,33 @@ function renderChart(name, data) {
 // ============================================================
 // History table
 // ============================================================
+const TX_PREVIEW = 5;
+const txAllRows  = {};   // store full row data per investment name
+const txExpanded = {};   // track expanded state per investment name
+
 function renderHistory(name, rows) {
   document.getElementById(`tx-count-${name}`).textContent = rows.length;
-  const tbody = document.getElementById(`tx-tbody-${name}`);
+  txAllRows[name]  = rows;
+  txExpanded[name] = false;
+
+  const toggleBtn = document.getElementById(`tx-toggle-${name}`);
+  toggleBtn.style.display = rows.length > TX_PREVIEW ? '' : 'none';
+
+  renderHistoryRows(name);
+}
+
+function renderHistoryRows(name) {
+  const rows    = txAllRows[name] || [];
+  const tbody   = document.getElementById(`tx-tbody-${name}`);
+  const expanded = txExpanded[name];
+  const visible  = expanded ? rows : rows.slice(0, TX_PREVIEW);
 
   if (!rows.length) {
     tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No records yet.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = rows.map(r => {
+  tbody.innerHTML = visible.map(r => {
     const isEntry = r.type === 'entry';
     const badge   = isEntry
       ? `<span class="badge bg-primary"><i class="bi bi-plus-circle me-1"></i>Capital Entry</span>`
@@ -318,6 +341,17 @@ function renderHistory(name, rows) {
       </td>
     </tr>`;
   }).join('');
+
+  const toggleBtn = document.getElementById(`tx-toggle-${name}`);
+  if (rows.length > TX_PREVIEW) {
+    const hidden = rows.length - TX_PREVIEW;
+    toggleBtn.textContent = expanded ? 'Show less' : `Show all (${hidden} more)`;
+  }
+}
+
+function toggleHistory(name) {
+  txExpanded[name] = !txExpanded[name];
+  renderHistoryRows(name);
 }
 
 // ============================================================

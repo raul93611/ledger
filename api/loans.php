@@ -85,12 +85,16 @@ try {
         if ($action === 'dashboard') {
             $stmt = $db->query(
                 'SELECT l.currency,
-                        COUNT(l.id)                                  AS loan_count,
-                        SUM(l.total_amount)                          AS total_loaned,
-                        COALESCE(SUM(p.amount), 0)                   AS total_paid,
-                        SUM(l.total_amount) - COALESCE(SUM(p.amount),0) AS remaining
+                        COUNT(l.id)                                        AS loan_count,
+                        SUM(l.total_amount)                                AS total_loaned,
+                        COALESCE(SUM(p.total_paid), 0)                     AS total_paid,
+                        SUM(l.total_amount) - COALESCE(SUM(p.total_paid), 0) AS remaining
                  FROM loans l
-                 LEFT JOIN loan_payments p ON p.loan_id = l.id
+                 LEFT JOIN (
+                     SELECT loan_id, SUM(amount) AS total_paid
+                     FROM loan_payments
+                     GROUP BY loan_id
+                 ) p ON p.loan_id = l.id
                  GROUP BY l.currency'
             );
             $rows = $stmt->fetchAll();

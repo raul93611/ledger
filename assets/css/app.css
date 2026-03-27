@@ -439,13 +439,14 @@ a { text-decoration: none; color: inherit; }
    Small-box  (dashboard callout tiles)
 ============================================================ */
 .small-box {
-  border-radius: var(--r-lg);
-  position     : relative;
-  overflow     : hidden;
-  color        : #fff;
-  box-shadow   : var(--shadow-md);
-  transition   : transform var(--t-base), box-shadow var(--t-base);
-  display      : block;
+  border-radius : var(--r-lg);
+  position      : relative;
+  overflow      : hidden;
+  color         : #fff;
+  box-shadow    : var(--shadow-md);
+  transition    : transform var(--t-base), box-shadow var(--t-base);
+  display       : flex;
+  flex-direction: column;
 }
 
 .small-box:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
@@ -493,6 +494,7 @@ a { text-decoration: none; color: inherit; }
   font-size       : .74rem;
   font-weight     : 700;
   transition      : background var(--t-fast), color var(--t-fast);
+  margin-top      : auto;
 }
 
 .small-box-footer:hover { background: rgba(0,0,0,.25); color: #fff; }
@@ -905,4 +907,84 @@ a { text-decoration: none; color: inherit; }
   .sb-brand-sub { font-size: .55rem; }
   .sb-link { padding: .5rem .75rem; font-size: .75rem; gap: .6rem; }
   .sb-section { padding: .65rem 1rem .3rem; font-size: .55rem; }
+}
+
+/* ============================================================
+   Loans table — card layout on mobile
+============================================================ */
+@media (max-width: 767.98px) {
+  .loans-table thead { display: none; }
+
+  .loans-table,
+  .loans-table tbody { display: block; }
+
+  .loans-table tbody tr {
+    display      : grid;
+    grid-template: "name    acts" auto
+                   "meta    acts" auto
+                   "prog    prog" auto
+                   / 1fr    auto;
+    gap          : .15rem .5rem;
+    padding      : .6rem .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .loans-table tbody tr td {
+    display   : block;
+    padding   : 0;
+    border    : none;
+    background: transparent !important;
+  }
+
+  .loans-table tbody tr td[data-col="name"]      { grid-area: name; }
+  .loans-table tbody tr td[data-col="remaining"] { grid-area: meta; display: flex; align-items: center; gap: .4rem; font-size: .82rem; padding-top: .15rem; }
+  .loans-table tbody tr td[data-col="progress"]  { grid-area: prog; padding-top: .3rem; }
+  .loans-table tbody tr td[data-col="actions"]   { grid-area: acts; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: .25rem; }
+  .loans-table tbody tr td[data-col="currency"],
+  .loans-table tbody tr td[data-col="total"],
+  .loans-table tbody tr td[data-col="paid"],
+  .loans-table tbody tr td[data-col="since"]     { display: none; }
+}
+
+/* ============================================================
+   Expense table — card layout on mobile
+============================================================ */
+@media (max-width: 767.98px) {
+  #expense-table thead { display: none; }
+
+  #expense-table tbody tr {
+    display      : grid;
+    grid-template: "cat  amt " auto
+                   "desc amt " auto
+                   "stat acts" auto
+                   / 1fr auto;
+    gap          : .15rem .5rem;
+    padding      : .6rem .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #expense-table tbody tr td {
+    display   : block;
+    padding   : 0;
+    border    : none;
+    background: transparent !important;
+  }
+
+  #expense-table tbody tr td[data-col="category"]    { grid-area: cat;  }
+  #expense-table tbody tr td[data-col="description"] { grid-area: desc; color: var(--text-secondary); font-size: .78rem; }
+  #expense-table tbody tr td[data-col="amount"]      { grid-area: amt;  text-align: right; font-weight: 700; align-self: center; }
+  #expense-table tbody tr td[data-col="status"]      { grid-area: stat; padding-top: .2rem; }
+  #expense-table tbody tr td[data-col="actions"]     { grid-area: acts; text-align: right; align-self: end; padding-top: .2rem; }
+
+  #expense-table tfoot tr {
+    display       : flex;
+    justify-content: space-between;
+    align-items   : center;
+    padding       : .5rem .75rem;
+    flex-wrap     : wrap;
+    gap           : .25rem;
+  }
+
+  #expense-table tfoot tr td { display: block; padding: 0; border: none; }
+  #expense-table tfoot tr td:empty { display: none; }
 }
