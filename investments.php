@@ -113,8 +113,8 @@ $investments = [
             <label class="form-label fw-semibold small">Amount <span class="text-danger">*</span></label>
             <div class="input-group">
               <span class="input-group-text" id="tx-symbol">$</span>
-              <input type="number" name="amount" class="form-control"
-                     step="0.01" min="0.01" placeholder="0.00" required>
+              <input type="number" name="amount" id="tx-amount" class="form-control"
+                     step="0.01" placeholder="0.00" required>
             </div>
           </div>
           <div class="mb-3">
@@ -360,7 +360,7 @@ function toggleHistory(name) {
 const MODAL_CONFIG = {
   entry: {
     title : 'Add Capital Entry',
-    hint  : 'Record money you are putting into this investment.',
+    hint  : 'Record money you put into this investment. Enter a negative amount to record a withdrawal.',
     header: 'bg-primary text-white',
     close : 'btn-close-white'
   },
@@ -385,7 +385,11 @@ function openModal(name, label, symbol, type) {
 
   // Reset form fields (keep hidden inputs)
   const form = document.getElementById('tx-form');
-  form.querySelector('[name="amount"]').value         = '';
+  const amountInput = form.querySelector('[name="amount"]');
+  // valuation must be > 0; entry may be negative (a withdrawal of capital)
+  if (type === 'valuation') amountInput.min = '0.01';
+  else                      amountInput.removeAttribute('min');
+  amountInput.value                                   = '';
   form.querySelector('[name="investment_date"]').value =
     new Date().toISOString().split('T')[0];
   form.querySelector('[name="notes"]').value          = '';
@@ -396,6 +400,12 @@ function openModal(name, label, symbol, type) {
 document.getElementById('tx-save-btn').addEventListener('click', async () => {
   const form = document.getElementById('tx-form');
   if (!form.checkValidity()) { form.reportValidity(); return; }
+
+  // entry allows negatives, so the browser's min can't block 0 — guard here
+  if (parseFloat(form.querySelector('[name="amount"]').value) === 0) {
+    showToast('Amount cannot be zero', 'danger');
+    return;
+  }
 
   const fd   = new FormData(form);
   const data = { action: 'add' };

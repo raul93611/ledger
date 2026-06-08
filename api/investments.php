@@ -20,6 +20,7 @@ if (empty($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 }
 
 require_once '../config.php';
+require_once __DIR__ . '/validation.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
@@ -171,7 +172,6 @@ try {
         if ($action === 'add') {
             $name   = $data['name'] ?? '';
             $type   = $data['type'] ?? '';
-            $amount = filter_var($data['amount'] ?? '', FILTER_VALIDATE_FLOAT);
             $date   = $data['investment_date'] ?? '';
             $notes  = trim($data['notes'] ?? '');
 
@@ -185,11 +185,15 @@ try {
                 echo json_encode(['error' => 'Type must be "entry" or "valuation"']);
                 exit;
             }
-            if ($amount === false || $amount <= 0) {
+            // entry may be negative (a capital withdrawal); valuation must be > 0
+            $amountResult = validateInvestmentAmount($data['amount'] ?? '', $type);
+            if (isset($amountResult['error'])) {
                 http_response_code(422);
-                echo json_encode(['error' => 'Invalid amount']);
+                echo json_encode(['error' => $amountResult['error']]);
                 exit;
             }
+            $amount = $amountResult['amount'];
+
             if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
                 http_response_code(422);
                 echo json_encode(['error' => 'Invalid date']);
