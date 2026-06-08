@@ -20,6 +20,11 @@ To check PHP syntax on a file:
 docker exec <webserver_container> php -l /var/www/html/ledger/file.php
 ```
 
+Unit tests are plain PHP scripts in `tests/` (no framework, consistent with the no-Composer rule) — each asserts and exits non-zero on failure. Run one with:
+```bash
+docker exec <webserver_container> php /var/www/html/ledger/tests/test_investment_validation.php
+```
+
 ## Architecture Overview
 
 **Plain PHP, no framework.** Each page is a standalone PHP file that handles its own logic.
@@ -54,10 +59,12 @@ Each API file handles multiple actions via `$_GET['action']` (GET) or `$_POST['a
 ### Investment Data Model
 
 Investments use two record types per investment name (`stocks`, `delfi_stellar`):
-- `entry` — capital invested (raw deposits)
+- `entry` — capital invested. May be **negative**, which records a withdrawal of capital (no separate "withdrawal" type). The "Add Capital" modal accepts negatives; `valuation` must stay > 0.
 - `valuation` — total portfolio value at a point in time (capital + gains)
 
-Revenue is computed as: latest valuation − sum of all entries. This is derived at query time, not stored.
+Revenue is computed as: latest valuation − sum of all entries. This is derived at query time, not stored. A negative entry lowers total capital; record the post-withdrawal valuation to keep gains correct.
+
+Amount validation lives in `api/validation.php` (`validateInvestmentAmount`), a pure, side-effect-free helper used by `api/investments.php` and unit-tested directly.
 
 ### Static Assets
 
