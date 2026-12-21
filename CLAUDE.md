@@ -23,6 +23,8 @@ docker exec <webserver_container> php -l /var/www/html/ledger/file.php
 Unit tests are plain PHP scripts in `tests/` (no framework, consistent with the no-Composer rule) — each asserts and exits non-zero on failure. Run one with:
 ```bash
 docker exec <webserver_container> php /var/www/html/ledger/tests/test_investment_validation.php
+docker exec <webserver_container> php /var/www/html/ledger/tests/test_dark_ui.php   # static UI checks: theme, IDs, contrast
+node --test "tests/*.test.js"                                                        # app.js helpers, on the host
 ```
 
 ## Architecture Overview
@@ -68,8 +70,8 @@ Amount validation lives in `api/validation.php` (`validateInvestmentAmount`), a 
 
 ### Static Assets
 
-- `assets/css/app.css` — all app-wide styles (design tokens, layout, components). Linked in `header.php`.
-- `assets/css/login.css` — login page-only styles. Linked directly in `login.php`.
+- `assets/css/app.css` — all app-wide styles (design tokens, layout, components). Linked in `header.php` and `login.php`.
+- `assets/css/login.css` — login card layout only (loaded after app.css, uses its tokens and classes).
 - `assets/js/app.js` — all shared JS utilities. Loaded in `footer.php` after Bootstrap JS.
 
 `footer.php` closes the layout divs and loads Bootstrap JS, Chart.js, and `assets/js/app.js` in that order. Page-specific `<script>` blocks stay inline in each page file, after `include 'footer.php'`.
@@ -81,7 +83,19 @@ Defines global JS helpers used across all pages:
 - `showToast(message, type)` — Bootstrap toast notifications (auto-dismiss 4s)
 - `fmtMoney(v, decimals)` / `fmtDate(d)` — formatting
 - `catBadge(cat)` / `currBadge(cur)` / `progressColor(pct)` — UI helpers
-- `CAT_LABELS`, `CAT_COLORS` — expense category display maps
+- `CAT_LABELS`, `CAT_COLORS` — expense category display maps (`CAT_COLORS` values are `cat-*` CSS classes)
+- `skeletonRows(cols, n)` / `emptyState(icon, text, action)` / `emptyRow(cols, …)` — loading + empty states (PHP twin: `skeleton_rows()` in `header.php`)
+- `CHART_COLORS` + shared dark `Chart.defaults` — colours read from the CSS tokens; pages only set series colours
+
+### Dark UI (design system)
+
+- Dark only: `<html data-bs-theme="dark">`; the `:root` tokens in `app.css` feed Bootstrap's `--bs-*` vars, so Bootstrap components and utilities (`text-success`, `bg-*`, `text-muted`) follow the palette. Don't redeclare utilities; change the token/`--bs-*-rgb` instead. `.text-primary` is the one override (accent is too dark for text).
+- Text tokens must stay hex — `tests/test_dark_ui.php` checks WCAG AA contrast for each text token on each surface.
+- Components: `.page-hdr`, `.section` / `.section-hdr`, `.stat-card` / `.stat-grid`, `.stat-strip`, `.table-wrap`, `.cat-badge` / `.curr-badge` / `.status-badge`, `.btn-icon`, `.seg-group`, `.sk`, `.empty-state`.
+- Below 768px the sidebar becomes a bottom tab bar, modals become bottom sheets, and tables with `.table-stack` turn rows into grid cards (per-table `grid-template` + `td[data-col]` areas).
+- `.table-wrap` must stay `position: relative`: the `visually-hidden` header labels are absolutely positioned and otherwise escape the scroll clip, widening the page on mobile.
+- The `.app-content` fade-in uses `animation-fill-mode: backwards`. `both` keeps a stacking context after the animation, which traps the page's modals under Bootstrap's backdrop.
+- No inline colour styles in page files (enforced by the test) — use token classes.
 
 ## Key Constraints
 
@@ -89,3 +103,9 @@ Defines global JS helpers used across all pages:
 - **No CSRF protection** — forms POST directly without tokens
 - **Expense categories are an ENUM** in the DB (`rent`, `electricity`, `water`, `internet`, `gas`, `food`, `medical_insurance`, `extra`) — adding a new category requires a schema migration
 - **Investment names are an ENUM** in the DB (`stocks`, `delfi_stellar`) — same applies
+
+## Feature Inventory
+
+Specs live in `features/`.
+
+- Dark UI refresh — built

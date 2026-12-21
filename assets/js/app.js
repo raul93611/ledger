@@ -3,45 +3,20 @@
 ============================================================ */
 
 /* ============================================================
-   Sidebar Toggle (mobile)
-============================================================ */
-(function () {
-  const sidebar  = document.getElementById('app-sidebar');
-  const backdrop = document.getElementById('sb-backdrop');
-  const toggle   = document.getElementById('sb-toggle');
-  if (!toggle) return;
-
-  function open()  {
-    sidebar.classList.add('open');
-    backdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function close() {
-    sidebar.classList.remove('open');
-    backdrop.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-
-  toggle.addEventListener('click', () => sidebar.classList.contains('open') ? close() : open());
-  backdrop.addEventListener('click', close);
-})();
-
-/* ============================================================
    Toast Notifications
 ============================================================ */
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
-  const id  = 'toast-' + Date.now();
-  const cfg = type === 'success'
-    ? { bg: 'text-bg-success', ico: 'bi-check-circle-fill' }
-    : { bg: 'text-bg-danger',  ico: 'bi-exclamation-triangle-fill' };
+  const id   = 'toast-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const ok   = type === 'success';
+  const role = ok ? 'status' : 'alert';
 
   container.insertAdjacentHTML('beforeend', `
-    <div id="${id}" class="toast ${cfg.bg} border-0" role="alert" aria-live="assertive">
-      <div class="d-flex align-items-center gap-2 p-3">
-        <i class="bi ${cfg.ico} fs-6 flex-shrink-0"></i>
-        <span class="flex-grow-1 fw-semibold">${message}</span>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+    <div id="${id}" class="toast ${ok ? 'toast-success' : 'toast-danger'}" role="${role}" aria-atomic="true">
+      <div class="toast-body-row">
+        <i class="bi ${ok ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} toast-ico" aria-hidden="true"></i>
+        <span class="toast-msg">${message}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
       </div>
     </div>`);
 
@@ -110,25 +85,18 @@ const CAT_LABELS = {
   extra            : 'Extra'
 };
 
-const CAT_COLORS = {
-  rent             : 'bg-primary',
-  electricity      : 'bg-warning text-dark',
-  water            : 'bg-info text-dark',
-  internet         : 'bg-secondary',
-  gas              : 'bg-danger',
-  food             : 'bg-success',
-  medical_insurance: 'bg-dark',
-  extra            : 'bg-light text-dark border'
-};
+/* category → CSS class carrying its dot colour (see .cat-* in app.css) */
+const CAT_COLORS = Object.fromEntries(Object.keys(CAT_LABELS).map(k => [k, `cat-${k}`]));
 
 function catBadge(cat) {
-  return `<span class="badge ${CAT_COLORS[cat] || 'bg-secondary'}">${CAT_LABELS[cat] || cat}</span>`;
+  const cls = CAT_COLORS[cat] ? `cat-badge ${CAT_COLORS[cat]}` : 'cat-badge';
+  return `<span class="${cls}">${CAT_LABELS[cat] || escHtml(String(cat))}</span>`;
 }
 
 function currBadge(cur) {
   return cur === 'USD'
-    ? `<span class="badge bg-success">USD</span>`
-    : `<span class="badge bg-primary">Bs</span>`;
+    ? `<span class="curr-badge curr-usd">USD</span>`
+    : `<span class="curr-badge curr-bs">Bs</span>`;
 }
 
 function progressColor(pct) {
@@ -136,4 +104,78 @@ function progressColor(pct) {
   if (pct >= 50) return 'bg-primary';
   if (pct >= 25) return 'bg-warning';
   return 'bg-danger';
+}
+
+/* ============================================================
+   Loading + Empty States
+============================================================ */
+/* Shimmer placeholder rows for a table body (mirrors skeleton_rows() in header.php) */
+function skeletonRows(cols, rows = 5) {
+  const tr = `<tr class="sk-row" aria-hidden="true">${'<td><span class="sk"></span></td>'.repeat(cols)}</tr>`;
+  return tr.repeat(rows);
+}
+
+/* One empty-state block everywhere: icon, one line, optional action markup */
+function emptyState(icon, text, actionHtml = '') {
+  return `<div class="empty-state">
+      <span class="empty-state-icon"><i class="bi ${icon}" aria-hidden="true"></i></span>
+      <p class="empty-state-text">${escHtml(text)}</p>
+      ${actionHtml ? `<div class="empty-state-action">${actionHtml}</div>` : ''}
+    </div>`;
+}
+
+/* The empty-state block as a full-width table row */
+function emptyRow(cols, icon, text, actionHtml = '') {
+  return `<tr class="empty-row"><td colspan="${cols}">${emptyState(icon, text, actionHtml)}</td></tr>`;
+}
+
+/* ============================================================
+   Charts — shared dark defaults, colours from the CSS tokens
+============================================================ */
+const rootStyle = getComputedStyle(document.documentElement);   /* read once */
+function cssToken(name, fallback) {
+  return rootStyle.getPropertyValue(name).trim() || fallback;
+}
+
+const CHART_COLORS = {
+  success    : cssToken('--success',     '#6CCB9C'),
+  warning    : cssToken('--warning',     '#E3B866'),
+  danger     : cssToken('--danger',      '#F2858B'),
+  neutral    : cssToken('--neutral',     '#5A5A63'),
+  /* translucent fill under a line series */
+  fill       : hex => hex + '1F'
+};
+
+if (window.Chart) {
+  const muted   = cssToken('--text-muted', '#8E8E98');
+  const grid    = cssToken('--divider',    '#1C1C21');
+
+  Chart.defaults.color       = muted;
+  Chart.defaults.borderColor = grid;
+  Chart.defaults.font.family = cssToken('--font', 'Manrope, system-ui, sans-serif');
+  Chart.defaults.font.size   = 11.5;
+
+  Chart.defaults.scale.grid.color         = grid;
+  Chart.defaults.scale.border.color       = cssToken('--border-hover', '#2A2A30');
+  Chart.defaults.scale.ticks.color        = muted;
+  /* keep axis labels horizontal; Chart.js skips labels instead of rotating them */
+  Chart.defaults.scales.category.ticks.maxRotation = 0;
+
+  Chart.defaults.plugins.legend.labels.boxWidth      = 10;
+  Chart.defaults.plugins.legend.labels.boxHeight     = 10;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.color         = muted;
+
+  Object.assign(Chart.defaults.plugins.tooltip, {
+    backgroundColor: cssToken('--toast-bg', '#151518'),
+    borderColor    : '#2A2A30',
+    borderWidth    : 1,
+    titleColor     : cssToken('--text',   '#EDEDEF'),
+    bodyColor      : cssToken('--text-2', '#C4C4CC'),
+    footerColor    : cssToken('--text',   '#EDEDEF'),
+    padding        : 10,
+    cornerRadius   : 8,
+    boxPadding     : 4,
+    usePointStyle  : true
+  });
 }

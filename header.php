@@ -4,13 +4,31 @@
 // Set before including:
 //   $page_title  (string) — shown in breadcrumb + <title>
 //   $active_page (string) — 'dashboard'|'expenses'|'loans'|'investments'
+//   $page_parent (array, optional) — [label, href] crumb between Home and the page
 // ============================================================
+
+$nav_items = [
+    'dashboard'   => ['Dashboard',   'index.php',       'bi-grid-1x2'],
+    'expenses'    => ['Expenses',    'expenses.php',    'bi-receipt'],
+    'loans'       => ['Loans',       'loans.php',       'bi-bank'],
+    'investments' => ['Investments', 'investments.php', 'bi-graph-up-arrow'],
+];
+
+// Skeleton placeholder rows for a table body, shown until AJAX fills it.
+// Mirrors skeletonRows() in assets/js/app.js.
+function skeleton_rows(int $cols, int $rows = 5): string
+{
+    $tr = '<tr class="sk-row" aria-hidden="true">'
+        . str_repeat('<td><span class="sk"></span></td>', $cols) . '</tr>';
+    return str_repeat($tr, $rows);
+}
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090B">
   <title><?= htmlspecialchars($page_title ?? 'MyFinance') ?> — MyFinance</title>
 
   <!-- Google Fonts: Manrope -->
@@ -30,58 +48,36 @@
 <div class="app-wrapper">
 
   <!-- ======================================================
-       Sidebar
+       Sidebar (desktop) / bottom tab bar (mobile)
   ====================================================== -->
   <aside class="app-sidebar" id="app-sidebar">
 
     <a href="index.php" class="sb-brand">
-      <div class="sb-brand-icon"><i class="bi bi-wallet2"></i></div>
-      <div>
-        <div class="sb-brand-name">MyFinance</div>
-        <div class="sb-brand-sub">Personal Finance</div>
-      </div>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-5"/></svg>
+      </span>
+      MyFinance
     </a>
 
-    <nav class="sb-nav">
-      <p class="sb-section">Menu</p>
+    <nav class="sb-nav" aria-label="Main">
       <ul class="sb-menu">
+        <?php foreach ($nav_items as $key => [$label, $href, $icon]): $on = ($active_page ?? '') === $key; ?>
         <li>
-          <a class="sb-link <?= ($active_page ?? '') === 'dashboard'   ? 'active' : '' ?>"
-             href="index.php">
-            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+          <a class="sb-link <?= $on ? 'active' : '' ?>" href="<?= $href ?>"<?= $on ? ' aria-current="page"' : '' ?>>
+            <i class="bi <?= $icon ?>" aria-hidden="true"></i><span><?= $label ?></span>
           </a>
         </li>
-        <li>
-          <a class="sb-link <?= ($active_page ?? '') === 'expenses'    ? 'active' : '' ?>"
-             href="expenses.php">
-            <i class="bi bi-receipt"></i><span>Expenses</span>
-          </a>
-        </li>
-        <li>
-          <a class="sb-link <?= ($active_page ?? '') === 'loans'       ? 'active' : '' ?>"
-             href="loans.php">
-            <i class="bi bi-cash-coin"></i><span>Loans</span>
-          </a>
-        </li>
-        <li>
-          <a class="sb-link <?= ($active_page ?? '') === 'investments' ? 'active' : '' ?>"
-             href="investments.php">
-            <i class="bi bi-graph-up-arrow"></i><span>Investments</span>
-          </a>
-        </li>
+        <?php endforeach; ?>
       </ul>
     </nav>
 
     <div class="sb-footer">
       <a href="logout.php" class="sb-logout">
-        <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+        <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Logout</span>
       </a>
     </div>
 
   </aside>
-
-  <!-- Mobile backdrop -->
-  <div class="sb-backdrop" id="sb-backdrop"></div>
 
   <!-- ======================================================
        Main area
@@ -90,20 +86,26 @@
 
     <!-- Top bar -->
     <header class="app-topbar">
-      <button class="topbar-toggle" id="sb-toggle" aria-label="Toggle navigation">
-        <i class="bi bi-list"></i>
-      </button>
-      <div class="topbar-crumb">
-        <i class="bi bi-house" style="font-size:.8rem;opacity:.45"></i>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-cur"><?= htmlspecialchars($page_title ?? 'MyFinance') ?></span>
+      <nav class="topbar-crumb" aria-label="Breadcrumb">
+        <?php if (($active_page ?? '') === 'dashboard'): ?>
+          <span>Home</span>
+        <?php else: ?>
+          <a href="index.php">Home</a>
+        <?php endif; ?>
+        <?php if (!empty($page_parent)): ?>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <a href="<?= htmlspecialchars($page_parent[1]) ?>"><?= htmlspecialchars($page_parent[0]) ?></a>
+        <?php endif; ?>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-cur" aria-current="page"><?= htmlspecialchars($page_title ?? 'MyFinance') ?></span>
+      </nav>
+      <div class="topbar-avatar" title="Admin" role="img" aria-label="Signed in as admin">
+        <i class="bi bi-person" aria-hidden="true"></i>
       </div>
-      <div class="topbar-spacer"></div>
-      <div class="topbar-avatar" title="Admin">A</div>
     </header>
 
     <!-- Toast container -->
-    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0" aria-live="polite"></div>
 
     <!-- Page content -->
     <main class="app-content">

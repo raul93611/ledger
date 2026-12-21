@@ -13,121 +13,114 @@ $now_year  = (int) date('Y');
 ?>
 
 <div class="page-hdr">
-  <h5><i class="bi bi-receipt text-primary"></i>Expenses</h5>
-  <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
-    <i class="bi bi-plus-lg me-1"></i>Add Expense
-  </button>
+  <div class="page-hdr-text">
+    <h1 class="page-title">Expenses</h1>
+    <p class="page-sub">Track what you spend and what is still due</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>Add Expense
+    </button>
+  </div>
 </div>
 
 <!-- ========== Monthly trend chart ========== -->
-<div class="card mb-4">
-  <div class="card-header bg-white d-flex align-items-center justify-content-between py-2 flex-wrap gap-2">
-    <span class="fw-semibold small"><i class="bi bi-bar-chart-line me-1"></i>Monthly Trend</span>
-    <div class="btn-group btn-group-sm" id="chart-range-btns">
-      <button class="btn btn-outline-secondary" onclick="loadChart('last3')" data-range="last3">Last 3M</button>
-      <button class="btn btn-outline-secondary" onclick="loadChart('last6')" data-range="last6">Last 6M</button>
-      <button class="btn btn-outline-secondary" onclick="loadChart('last12')" data-range="last12">Last 12M</button>
-      <button class="btn btn-outline-secondary active" onclick="loadChart('year')" data-range="year">This Year</button>
+<section class="card" aria-labelledby="chart-title">
+  <div class="card-header">
+    <h2 class="card-title-sm" id="chart-title">Monthly Trend</h2>
+    <div class="seg-group ms-auto" id="chart-range-btns" role="group" aria-label="Chart range">
+      <button class="btn" onclick="loadChart('last3')" data-range="last3">Last 3M</button>
+      <button class="btn" onclick="loadChart('last6')" data-range="last6">Last 6M</button>
+      <button class="btn" onclick="loadChart('last12')" data-range="last12">Last 12M</button>
+      <button class="btn active" onclick="loadChart('year')" data-range="year">This Year</button>
     </div>
   </div>
   <div class="card-body">
-    <div style="position:relative;height:260px">
-      <canvas id="monthly-chart"></canvas>
+    <div class="chart-box">
+      <canvas id="monthly-chart" role="img" aria-label="Monthly expenses, paid and pending"></canvas>
     </div>
-    <p class="text-center text-muted small mt-2 mb-0" id="chart-empty" style="display:none">
-      No expense data for this period.
-    </p>
+    <div id="chart-empty" hidden>
+      <div class="empty-state">
+        <span class="empty-state-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+        <p class="empty-state-text">No expense data for this period</p>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <!-- ========== Expense list ========== -->
-<div class="card mb-4">
-  <div class="card-header bg-white py-2">
-    <div class="d-flex flex-column flex-md-row align-items-md-center gap-2">
-    <!-- Title -->
-    <div class="d-flex align-items-center gap-2 me-auto">
-      <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>Expense List</span>
-      <span class="badge bg-secondary" id="expense-count">—</span>
-    </div>
-    <!-- Filter controls -->
-    <div class="row g-2">
-      <div class="col-8 col-md-auto">
-        <select id="f-month" class="form-select form-select-sm">
-          <?php for ($m = 1; $m <= 12; $m++): ?>
-            <option value="<?= $m ?>" <?= $m == $now_month ? 'selected' : '' ?>>
-              <?= date('F', mktime(0,0,0,$m,1)) ?>
-            </option>
-          <?php endfor; ?>
-        </select>
-      </div>
-      <div class="col-4 col-md-auto">
-        <select id="f-year" class="form-select form-select-sm">
-          <?php for ($y = $now_year + 1; $y >= $now_year - 4; $y--): ?>
-            <option value="<?= $y ?>" <?= $y == $now_year ? 'selected' : '' ?>><?= $y ?></option>
-          <?php endfor; ?>
-        </select>
-      </div>
-      <div class="col col-md-auto">
-        <select id="f-category" class="form-select form-select-sm">
-          <option value="all">All categories</option>
-          <option value="rent">Rent</option>
-          <option value="electricity">Electricity</option>
-          <option value="water">Water</option>
-          <option value="internet">Internet</option>
-          <option value="gas">Gas</option>
-          <option value="food">Food</option>
-          <option value="medical_insurance">Medical Insurance</option>
-          <option value="extra">Extra</option>
-        </select>
-      </div>
-      <div class="col-auto">
-        <button class="btn btn-outline-primary btn-sm w-100" onclick="loadExpenses()">
-          <i class="bi bi-funnel me-1"></i>Filter
-        </button>
-      </div>
-    </div>
-    </div><!-- /.d-flex flex-column -->
+<section class="card table-card" aria-labelledby="list-title">
+  <div class="card-header">
+    <h2 class="card-title-sm" id="list-title">Expense List</h2>
+    <span class="count-pill" id="expense-count" data-testid="expense-count">–</span>
+    <form class="filter-bar ms-md-auto" onsubmit="event.preventDefault(); loadExpenses();">
+      <label class="visually-hidden" for="f-month">Month</label>
+      <select id="f-month" class="form-select form-select-sm">
+        <?php for ($m = 1; $m <= 12; $m++): ?>
+          <option value="<?= $m ?>" <?= $m == $now_month ? 'selected' : '' ?>>
+            <?= date('F', mktime(0,0,0,$m,1)) ?>
+          </option>
+        <?php endfor; ?>
+      </select>
+      <label class="visually-hidden" for="f-year">Year</label>
+      <select id="f-year" class="form-select form-select-sm">
+        <?php for ($y = $now_year + 1; $y >= $now_year - 4; $y--): ?>
+          <option value="<?= $y ?>" <?= $y == $now_year ? 'selected' : '' ?>><?= $y ?></option>
+        <?php endfor; ?>
+      </select>
+      <label class="visually-hidden" for="f-category">Category</label>
+      <select id="f-category" class="form-select form-select-sm">
+        <option value="all">All categories</option>
+        <option value="rent">Rent</option>
+        <option value="electricity">Electricity</option>
+        <option value="water">Water</option>
+        <option value="internet">Internet</option>
+        <option value="gas">Gas</option>
+        <option value="food">Food</option>
+        <option value="medical_insurance">Medical Insurance</option>
+        <option value="extra">Extra</option>
+      </select>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-funnel" aria-hidden="true"></i>Filter
+      </button>
+    </form>
   </div>
-  <div class="table-responsive">
-    <table class="table table-hover mb-0 small" id="expense-table">
-      <thead class="table-light">
+  <div class="table-wrap">
+    <table class="table table-hover table-stack expense-table" id="expense-table">
+      <thead>
         <tr>
-          <th>Category</th>
-          <th>Description</th>
-          <th class="text-end">Amount</th>
-          <th class="d-none d-md-table-cell">Period</th>
-          <th>Status</th>
-          <th class="d-none d-md-table-cell">Paid On</th>
-          <th class="text-center">Actions</th>
+          <th scope="col">Category</th>
+          <th scope="col">Description</th>
+          <th scope="col" class="text-end">Amount</th>
+          <th scope="col" class="d-none d-md-table-cell">Period</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="d-none d-md-table-cell">Paid On</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody id="expense-tbody">
-        <tr><td colspan="7" class="text-center py-4 text-muted">
-          <div class="spinner-border spinner-border-sm me-1"></div> Loading…
-        </td></tr>
+        <?= skeleton_rows(7) ?>
       </tbody>
-      <tfoot id="expense-tfoot" class="table-light fw-bold small"></tfoot>
+      <tfoot id="expense-tfoot"></tfoot>
     </table>
   </div>
-</div>
+</section>
 
 <!-- ========== Add Expense Modal ========== -->
-<div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseLabel" aria-hidden="true">
+<div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseLabel" aria-hidden="true" data-testid="add-expense-modal">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white">
-        <h6 class="modal-title fw-bold" id="addExpenseLabel">
-          <i class="bi bi-plus-circle me-2"></i>Add Expense
-        </h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addExpenseLabel">Add Expense</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="add-expense-form" novalidate>
           <div class="row g-3">
             <div class="col-12">
-              <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
-              <select name="category" class="form-select" required>
-                <option value="">— Select category —</option>
+              <label class="form-label" for="exp-category">Category <span class="req">*</span></label>
+              <select name="category" id="exp-category" class="form-select" required>
+                <option value="">Select a category</option>
                 <option value="rent">Rent</option>
                 <option value="electricity">Electricity</option>
                 <option value="water">Water</option>
@@ -139,25 +132,25 @@ $now_year  = (int) date('Y');
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold small">Description</label>
-              <input type="text" name="description" class="form-control"
+              <label class="form-label" for="exp-description">Description</label>
+              <input type="text" name="description" id="exp-description" class="form-control"
                      placeholder="e.g. Electricity – April">
             </div>
             <div class="col-8">
-              <label class="form-label fw-semibold small">Amount <span class="text-danger">*</span></label>
-              <input type="number" name="amount" class="form-control"
+              <label class="form-label" for="exp-amount">Amount <span class="req">*</span></label>
+              <input type="number" name="amount" id="exp-amount" class="form-control"
                      step="0.01" min="0.01" placeholder="0.00" required>
             </div>
             <div class="col-4">
-              <label class="form-label fw-semibold small">Currency</label>
-              <select name="currency" class="form-select">
+              <label class="form-label" for="exp-currency">Currency</label>
+              <select name="currency" id="exp-currency" class="form-select">
                 <option value="Bs" selected>Bs</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold small">Month <span class="text-danger">*</span></label>
-              <select name="month" class="form-select" required>
+              <label class="form-label" for="exp-month">Month <span class="req">*</span></label>
+              <select name="month" id="exp-month" class="form-select" required>
                 <?php for ($m = 1; $m <= 12; $m++): ?>
                   <option value="<?= $m ?>" <?= $m == $now_month ? 'selected' : '' ?>>
                     <?= date('F', mktime(0,0,0,$m,1)) ?>
@@ -166,8 +159,8 @@ $now_year  = (int) date('Y');
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold small">Year <span class="text-danger">*</span></label>
-              <select name="year" class="form-select" required>
+              <label class="form-label" for="exp-year">Year <span class="req">*</span></label>
+              <select name="year" id="exp-year" class="form-select" required>
                 <?php for ($y = $now_year + 1; $y >= $now_year - 3; $y--): ?>
                   <option value="<?= $y ?>" <?= $y == $now_year ? 'selected' : '' ?>><?= $y ?></option>
                 <?php endfor; ?>
@@ -176,11 +169,9 @@ $now_year  = (int) date('Y');
           </div>
         </form>
       </div>
-      <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" id="save-expense-btn">
-          <i class="bi bi-check-lg me-1"></i>Save Expense
-        </button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="save-expense-btn">Save Expense</button>
       </div>
     </div>
   </div>
@@ -201,8 +192,7 @@ async function loadExpenses() {
   const category = document.getElementById('f-category').value;
 
   const tbody = document.getElementById('expense-tbody');
-  tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">' +
-    '<div class="spinner-border spinner-border-sm me-1"></div> Loading…</td></tr>';
+  tbody.innerHTML = skeletonRows(7);
 
   try {
     const rows = await apiGet(
@@ -211,7 +201,10 @@ async function loadExpenses() {
     document.getElementById('expense-count').textContent = rows.length;
     renderExpenses(rows);
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Failed to load</td></tr>';
+    document.getElementById('expense-count').textContent = '–';
+    document.getElementById('expense-tfoot').innerHTML = '';
+    tbody.innerHTML = emptyRow(7, 'bi-exclamation-triangle', "Couldn't load expenses",
+      '<button class="btn btn-outline-secondary btn-sm" onclick="loadExpenses()">Retry</button>');
   }
 }
 
@@ -220,7 +213,8 @@ function renderExpenses(rows) {
   const tfoot = document.getElementById('expense-tfoot');
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No expenses found.</td></tr>';
+    tbody.innerHTML = emptyRow(7, 'bi-receipt', 'No expenses for this period',
+      '<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addExpenseModal">Add Expense</button>');
     tfoot.innerHTML = '';
     return;
   }
@@ -237,44 +231,44 @@ function renderExpenses(rows) {
   });
 
   tbody.innerHTML = rows.map(r => {
-    const paid     = !!r.paid_at;
-    const rowClass = paid ? 'table-success' : 'table-warning';
+    const paid = !!r.paid_at;
     const statusBadge = paid
-      ? `<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Paid</span>`
-      : `<span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>`;
+      ? '<span class="status-badge status-paid">Paid</span>'
+      : '<span class="status-badge status-pending">Pending</span>';
 
     const paidBtn = paid
-      ? `<button class="btn btn-outline-secondary btn-sm py-0" onclick="unmarkPaid(${r.id})" title="Unmark as paid">
-           <i class="bi bi-x-circle"></i>
+      ? `<button class="btn-icon" onclick="unmarkPaid(${r.id})" title="Unmark as paid" aria-label="Unmark as paid">
+           <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
          </button>`
-      : `<button class="btn btn-outline-success btn-sm py-0" onclick="markPaid(${r.id})" title="Mark as paid">
-           <i class="bi bi-check-circle"></i>
+      : `<button class="btn-icon is-success" onclick="markPaid(${r.id})" title="Mark as paid" aria-label="Mark as paid">
+           <i class="bi bi-check2-circle" aria-hidden="true"></i>
          </button>`;
 
-    return `<tr class="${rowClass}">
+    return `<tr data-testid="expense-row-${r.id}">
       <td data-col="category">${catBadge(r.category)}</td>
-      <td data-col="description">${r.description ? escHtml(r.description) : '<span class="text-muted">—</span>'}</td>
-      <td data-col="amount" class="text-end fw-semibold text-nowrap">${fmtMoney(r.amount)} ${currBadge(r.currency)}</td>
-      <td data-col="period" class="text-nowrap d-none d-md-table-cell">${MONTHS[parseInt(r.month)]} ${r.year}</td>
+      <td data-col="description">${r.description ? escHtml(r.description) : '<span class="cell-muted">—</span>'}</td>
+      <td data-col="amount" class="money">${fmtMoney(r.amount)} ${currBadge(r.currency)}</td>
+      <td data-col="period" class="cell-muted text-nowrap d-none d-md-table-cell">${MONTHS[parseInt(r.month)]} ${r.year}</td>
       <td data-col="status">${statusBadge}</td>
-      <td data-col="paidon" class="text-nowrap d-none d-md-table-cell">${fmtDate(r.paid_at)}</td>
-      <td data-col="actions" class="text-center text-nowrap">
-        ${paidBtn}
-        <button class="btn btn-outline-danger btn-sm py-0 ms-1"
-                onclick="deleteExpense(${r.id})" title="Delete">
-          <i class="bi bi-trash3"></i>
-        </button>
+      <td data-col="paidon" class="cell-muted num text-nowrap d-none d-md-table-cell">${fmtDate(r.paid_at)}</td>
+      <td data-col="actions" class="text-end text-nowrap">
+        <span class="row-actions">
+          ${paidBtn}
+          <button class="btn-icon is-danger" onclick="deleteExpense(${r.id})" title="Delete" aria-label="Delete expense">
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+          </button>
+        </span>
       </td>
     </tr>`;
   }).join('');
 
   tfoot.innerHTML = Object.entries(totals).map(([cur, t]) => `
     <tr>
-      <td>Total</td>
+      <td class="cell-muted">Total</td>
       <td></td>
-      <td class="text-end text-nowrap">${fmtMoney(t.total)} ${currBadge(cur)}</td>
+      <td class="money">${fmtMoney(t.total)} ${currBadge(cur)}</td>
       <td class="d-none d-md-table-cell"></td>
-      <td class="text-nowrap"><span class="text-success me-2">Paid ${fmtMoney(t.paid)}</span></td>
+      <td class="text-nowrap num"><span class="text-success">Paid ${fmtMoney(t.paid)}</span></td>
       <td class="d-none d-md-table-cell"></td>
       <td></td>
     </tr>`).join('');
@@ -394,8 +388,8 @@ function renderMonthlyChart(rows, fromY, fromM, toY, toM) {
   }
 
   const hasData = totals.some(v => v > 0);
-  canvas.style.display = hasData ? 'block' : 'none';
-  empty.style.display  = hasData ? 'none'  : 'block';
+  canvas.parentElement.hidden = !hasData;
+  empty.hidden                = hasData;
   if (!hasData) return;
 
   if (monthlyChart) monthlyChart.destroy();
@@ -408,15 +402,17 @@ function renderMonthlyChart(rows, fromY, fromM, toY, toM) {
         {
           label          : 'Paid',
           data           : paids,
-          backgroundColor: 'rgba(16,185,129,.75)',
+          backgroundColor: CHART_COLORS.success,
           borderRadius   : 4,
+          maxBarThickness: 28,
           stack          : 'total'
         },
         {
           label          : 'Pending',
           data           : pending,
-          backgroundColor: 'rgba(245,158,11,.65)',
+          backgroundColor: CHART_COLORS.warning,
           borderRadius   : 4,
+          maxBarThickness: 28,
           stack          : 'total'
         }
       ]
@@ -429,7 +425,7 @@ function renderMonthlyChart(rows, fromY, fromM, toY, toM) {
         legend: {
           display : true,
           position: 'bottom',
-          labels  : { boxWidth: 12, font: { size: 11 } }
+          align   : 'end'
         },
         tooltip: {
           callbacks: {
@@ -439,11 +435,10 @@ function renderMonthlyChart(rows, fromY, fromM, toY, toM) {
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        x: { stacked: true, grid: { display: false } },
         y: {
           stacked: true,
-          grid   : { color: 'rgba(0,0,0,.05)' },
-          ticks  : { callback: v => 'Bs ' + fmtMoney(v), font: { size: 10 } }
+          ticks  : { callback: v => 'Bs ' + fmtMoney(v, 0) }
         }
       }
     }

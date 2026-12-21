@@ -10,124 +10,112 @@ include 'header.php';
 ?>
 
 <div class="page-hdr">
-  <h5><i class="bi bi-cash-coin text-primary"></i>Loans</h5>
-  <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addLoanModal">
-    <i class="bi bi-plus-lg me-1"></i>Add Loan
-  </button>
+  <div class="page-hdr-text">
+    <h1 class="page-title">Loans</h1>
+    <p class="page-sub">Money lent out and what is still owed</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLoanModal">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>Add Loan
+    </button>
+  </div>
 </div>
 
 <!-- ========== Summary cards ========== -->
-<div class="row g-3 mb-4" id="loan-summary-cards">
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-success border-4">
-      <div class="card-body">
-        <div class="stat-label">Outstanding <span class="badge bg-success ms-1">USD</span></div>
-        <div class="stat-value text-success" id="sum-usd">—</div>
-      </div>
+<div class="stat-grid cols-4" id="loan-summary-cards">
+  <div class="stat-card" data-testid="stat-sum-usd">
+    <div class="stat-top">
+      <span class="stat-label">Outstanding <span class="curr-badge curr-usd">USD</span></span>
     </div>
+    <div class="stat-value stat-value-md" id="sum-usd"><span class="sk sk-num-sm"></span></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-primary border-4">
-      <div class="card-body">
-        <div class="stat-label">Outstanding <span class="badge bg-primary ms-1">Bs</span></div>
-        <div class="stat-value text-primary" id="sum-bs">—</div>
-      </div>
+  <div class="stat-card" data-testid="stat-sum-bs">
+    <div class="stat-top">
+      <span class="stat-label">Outstanding <span class="curr-badge curr-bs">Bs</span></span>
     </div>
+    <div class="stat-value stat-value-md" id="sum-bs"><span class="sk sk-num-sm"></span></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-secondary border-4">
-      <div class="card-body">
-        <div class="stat-label">Total Loans</div>
-        <div class="stat-value" id="sum-count">—</div>
-      </div>
-    </div>
+  <div class="stat-card" data-testid="stat-sum-count">
+    <div class="stat-top"><span class="stat-label">Total Loans</span></div>
+    <div class="stat-value stat-value-md" id="sum-count"><span class="sk sk-num-sm"></span></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card h-100 border-start border-info border-4">
-      <div class="card-body">
-        <div class="stat-label">Fully Repaid</div>
-        <div class="stat-value text-info" id="sum-repaid">—</div>
-      </div>
-    </div>
+  <div class="stat-card" data-testid="stat-sum-repaid">
+    <div class="stat-top"><span class="stat-label">Fully Repaid</span></div>
+    <div class="stat-value stat-value-md text-success" id="sum-repaid"><span class="sk sk-num-sm"></span></div>
   </div>
 </div>
 
 <!-- ========== Loans table ========== -->
-<div class="card">
-  <div class="card-header bg-white py-2">
-    <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>All Loans</span>
+<section class="card table-card" aria-labelledby="loans-title">
+  <div class="card-header">
+    <h2 class="card-title-sm" id="loans-title">All Loans</h2>
+    <span class="card-meta d-none d-md-inline">Select a loan to see its payments</span>
   </div>
-  <div class="table-responsive">
-    <table class="table table-hover mb-0 small align-middle loans-table">
-      <thead class="table-light">
+  <div class="table-wrap">
+    <table class="table table-hover table-stack loans-table">
+      <thead>
         <tr>
-          <th>Borrower</th>
-          <th>Currency</th>
-          <th class="text-end">Total</th>
-          <th class="text-end">Paid</th>
-          <th class="text-end">Remaining</th>
-          <th style="min-width:120px">Progress</th>
-          <th>Since</th>
-          <th class="text-center">Actions</th>
+          <th scope="col">Borrower</th>
+          <th scope="col">Currency</th>
+          <th scope="col" class="text-end">Total</th>
+          <th scope="col" class="text-end">Paid</th>
+          <th scope="col" class="text-end">Remaining</th>
+          <th scope="col" class="col-progress">Progress</th>
+          <th scope="col">Since</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody id="loans-tbody">
-        <tr><td colspan="8" class="text-center py-4 text-muted">
-          <div class="spinner-border spinner-border-sm me-1"></div> Loading…
-        </td></tr>
+        <?= skeleton_rows(8, 4) ?>
       </tbody>
     </table>
   </div>
-</div>
+</section>
 
 <!-- ========== Add Loan Modal ========== -->
-<div class="modal fade" id="addLoanModal" tabindex="-1" aria-labelledby="addLoanLabel" aria-hidden="true">
+<div class="modal fade" id="addLoanModal" tabindex="-1" aria-labelledby="addLoanLabel" aria-hidden="true" data-testid="add-loan-modal">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white">
-        <h6 class="modal-title fw-bold" id="addLoanLabel">
-          <i class="bi bi-plus-circle me-2"></i>Add New Loan
-        </h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addLoanLabel">Add New Loan</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="add-loan-form" novalidate>
           <div class="row g-3">
             <div class="col-12">
-              <label class="form-label fw-semibold small">Borrower Name <span class="text-danger">*</span></label>
-              <input type="text" name="borrower_name" class="form-control"
+              <label class="form-label" for="loan-borrower">Borrower Name <span class="req">*</span></label>
+              <input type="text" name="borrower_name" id="loan-borrower" class="form-control"
                      placeholder="Full name" required>
             </div>
             <div class="col-8">
-              <label class="form-label fw-semibold small">Total Amount <span class="text-danger">*</span></label>
-              <input type="number" name="total_amount" class="form-control"
+              <label class="form-label" for="loan-total">Total Amount <span class="req">*</span></label>
+              <input type="number" name="total_amount" id="loan-total" class="form-control"
                      step="0.01" min="0.01" placeholder="0.00" required>
             </div>
             <div class="col-4">
-              <label class="form-label fw-semibold small">Currency <span class="text-danger">*</span></label>
-              <select name="currency" class="form-select" required>
+              <label class="form-label" for="loan-currency">Currency <span class="req">*</span></label>
+              <select name="currency" id="loan-currency" class="form-select" required>
                 <option value="USD">USD</option>
                 <option value="Bs">Bs</option>
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold small">Start Date <span class="text-danger">*</span></label>
-              <input type="date" name="start_date" class="form-control" required
+              <label class="form-label" for="loan-start">Start Date <span class="req">*</span></label>
+              <input type="date" name="start_date" id="loan-start" class="form-control" required
                      value="<?= date('Y-m-d') ?>">
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold small">Notes</label>
-              <textarea name="notes" class="form-control" rows="2"
+              <label class="form-label" for="loan-notes">Notes</label>
+              <textarea name="notes" id="loan-notes" class="form-control" rows="2"
                         placeholder="Optional notes…"></textarea>
             </div>
           </div>
         </form>
       </div>
-      <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" id="save-loan-btn">
-          <i class="bi bi-check-lg me-1"></i>Save Loan
-        </button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="save-loan-btn">Save Loan</button>
       </div>
     </div>
   </div>
@@ -140,8 +128,7 @@ document.addEventListener('DOMContentLoaded', loadLoans);
 
 async function loadLoans() {
   const tbody = document.getElementById('loans-tbody');
-  tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">' +
-    '<div class="spinner-border spinner-border-sm me-1"></div> Loading…</td></tr>';
+  tbody.innerHTML = skeletonRows(8, 4);
 
   try {
     const loans = await apiGet('api/loans.php?action=list');
@@ -149,7 +136,9 @@ async function loadLoans() {
     renderSummaryCards(dash);
     renderLoans(loans);
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Failed to load</td></tr>';
+    document.querySelectorAll('#loan-summary-cards .sk').forEach(el => el.replaceWith('—'));
+    tbody.innerHTML = emptyRow(8, 'bi-exclamation-triangle', "Couldn't load loans",
+      '<button class="btn btn-outline-secondary btn-sm" onclick="loadLoans()">Retry</button>');
   }
 }
 
@@ -167,7 +156,8 @@ function renderLoans(loans) {
   const tbody = document.getElementById('loans-tbody');
 
   if (!loans.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No loans yet.</td></tr>';
+    tbody.innerHTML = emptyRow(8, 'bi-bank', 'No loans yet',
+      '<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addLoanModal">Add Loan</button>');
     document.getElementById('sum-count').textContent  = '0';
     document.getElementById('sum-repaid').textContent = '0';
     return;
@@ -183,38 +173,38 @@ function renderLoans(loans) {
     if (isRepaid) repaid++;
 
     const barClass = progressColor(pct);
-    const rowClass = isRepaid ? 'table-success' : '';
 
-    return `<tr class="${rowClass} cursor-pointer" onclick="window.location='loan-detail.php?id=${l.id}'">
+    return `<tr class="${isRepaid ? 'is-repaid' : ''} cursor-pointer" data-testid="loan-row-${l.id}"
+                onclick="window.location='loan-detail.php?id=${l.id}'">
       <td data-col="name">
-        <div class="fw-semibold">${escHtml(l.borrower_name)}</div>
-        ${l.notes ? `<small class="text-muted">${escHtml(l.notes.substring(0,40))}${l.notes.length > 40 ? '…' : ''}</small>` : ''}
+        <a href="loan-detail.php?id=${l.id}" class="fw-semibold link-body-emphasis" onclick="event.stopPropagation()">${escHtml(l.borrower_name)}</a>
+        ${l.notes ? `<span class="cell-sub">${escHtml(l.notes.substring(0,40))}${l.notes.length > 40 ? '…' : ''}</span>` : ''}
       </td>
       <td data-col="currency">${currBadge(l.currency)}</td>
-      <td data-col="total" class="text-end fw-semibold">${fmtMoney(total)}</td>
-      <td data-col="paid" class="text-end text-success">${fmtMoney(paid)}</td>
-      <td data-col="remaining" class="text-end ${isRepaid ? 'text-success' : 'text-danger'} fw-semibold">
+      <td data-col="total" class="money">${fmtMoney(total)}</td>
+      <td data-col="paid" class="money text-success">${fmtMoney(paid)}</td>
+      <td data-col="remaining" class="money">
         ${isRepaid
-          ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Repaid</span>'
+          ? '<span class="status-badge status-paid">Repaid</span>'
           : fmtMoney(remaining)}
+        <span class="d-md-none">${currBadge(l.currency)}</span>
       </td>
       <td data-col="progress">
-        <div class="progress">
-          <div class="progress-bar ${barClass}" role="progressbar"
-               style="width:${pct}%" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-          </div>
+        <div class="progress" role="progressbar" aria-label="Repaid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar ${barClass}" style="width:${pct}%"></div>
         </div>
-        <small class="text-muted">${pct}%</small>
+        <div class="progress-meta"><span>${pct}%</span></div>
       </td>
-      <td data-col="since" class="text-nowrap">${fmtDate(l.start_date)}</td>
-      <td data-col="actions" class="text-center text-nowrap" onclick="event.stopPropagation()">
-        <a href="loan-detail.php?id=${l.id}" class="btn btn-outline-primary btn-sm py-0">
-          <i class="bi bi-eye"></i>
-        </a>
-        <button class="btn btn-outline-danger btn-sm py-0 ms-1"
-                onclick="deleteLoan(${l.id})" title="Delete loan">
-          <i class="bi bi-trash3"></i>
-        </button>
+      <td data-col="since" class="cell-muted num text-nowrap">${fmtDate(l.start_date)}</td>
+      <td data-col="actions" class="text-end text-nowrap" onclick="event.stopPropagation()">
+        <span class="row-actions">
+          <a href="loan-detail.php?id=${l.id}" class="btn-icon" title="View" aria-label="View loan">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </a>
+          <button class="btn-icon is-danger" onclick="deleteLoan(${l.id})" title="Delete loan" aria-label="Delete loan">
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+          </button>
+        </span>
       </td>
     </tr>`;
   }).join('');
