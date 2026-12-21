@@ -235,8 +235,6 @@ a:hover { color: #C9C8FF; }
 /* 32×32 visible, 44×44 tap area; the 12px gap absorbs the extra 6px */
 .topbar-install { position: relative; }
 .topbar-install::before { content: ""; position: absolute; inset: -6px; }
-.topbar-install:active { background: #222228; color: var(--text); }
-.topbar-install[hidden] { display: none; }
 
 .app-content {
   flex: 1;
@@ -494,6 +492,7 @@ a.stat-card:hover { border-color: var(--border-hover); background: var(--surface
   transition: background var(--t-fast), color var(--t-fast);
 }
 .btn-icon:hover { background: #1A1A1F; color: var(--text); }
+.btn-icon:active { background: #222228; color: var(--text); }
 .btn-icon:focus-visible { box-shadow: var(--focus-ring); outline: 0; }
 .btn-icon.is-danger:hover  { color: var(--danger); background: var(--danger-tint); }
 .btn-icon.is-success:hover { color: var(--success); background: var(--success-tint); }

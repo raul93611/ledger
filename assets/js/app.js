@@ -196,31 +196,29 @@ function installButtonVisible(hasPrompt, isPhone, isStandalone) {
 
 (function setupInstallButton() {
   if (typeof window.addEventListener !== 'function' || typeof window.matchMedia !== 'function') return;
+  const btn = document.getElementById('install-btn');
+  if (!btn) return;   // login page: no button, leave Chrome's install UI alone
 
-  const btn      = document.getElementById('install-btn');
-  const matches  = (q) => window.matchMedia(q).matches;
-  let   deferred = null;   // the stored beforeinstallprompt event; usable once
-
-  const sync = () => {
-    if (btn) btn.hidden = !installButtonVisible(deferred, matches(INSTALL_PHONE_QUERY), matches(INSTALL_STANDALONE_QUERY));
-  };
+  const phone      = window.matchMedia(INSTALL_PHONE_QUERY);
+  const standalone = window.matchMedia(INSTALL_STANDALONE_QUERY);
+  const visible    = (hasPrompt) => installButtonVisible(hasPrompt, phone.matches, standalone.matches);
+  let   deferred   = null;   // the stored beforeinstallprompt event; usable once
 
   window.addEventListener('beforeinstallprompt', (e) => {
-    // Where we show no button, leave Chrome's own install UI alone
-    if (!btn || !installButtonVisible(true, matches(INSTALL_PHONE_QUERY), matches(INSTALL_STANDALONE_QUERY))) return;
-    e.preventDefault();   // no mini-infobar; our icon replaces it
+    if (!visible(true)) return;   // desktop / standalone: Chrome keeps its own install UI
+    e.preventDefault();           // no mini-infobar; our icon replaces it
     deferred = e;
-    sync();
+    btn.hidden = false;
   });
 
-  window.addEventListener('appinstalled', () => { deferred = null; sync(); });
+  window.addEventListener('appinstalled', () => { deferred = null; btn.hidden = true; });
 
-  if (btn) btn.addEventListener('click', async () => {
+  btn.addEventListener('click', async () => {
     const e = deferred;
     if (!e) return;
     // The event can't be replayed: hide until Chrome offers install again
     deferred = null;
-    sync();
+    btn.hidden = true;
     try {
       await e.prompt();
       await e.userChoice;
