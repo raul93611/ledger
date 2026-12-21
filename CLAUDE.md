@@ -24,6 +24,7 @@ Unit tests are plain PHP scripts in `tests/` (no framework, consistent with the 
 ```bash
 docker exec <webserver_container> php /var/www/html/ledger/tests/test_investment_validation.php
 docker exec <webserver_container> php /var/www/html/ledger/tests/test_dark_ui.php   # static UI checks: theme, IDs, contrast
+docker exec <webserver_container> php /var/www/html/ledger/tests/test_install_app.php # manifest, icon PNGs, install button markup
 node --test "tests/*.test.js"                                                        # app.js helpers, on the host
 ```
 
@@ -76,6 +77,12 @@ Amount validation lives in `api/validation.php` (`validateInvestmentAmount`), a 
 
 Link local CSS/JS through `asset_url()` (`helpers.php`), which appends `?v=<mtime>`: the hosting caches static files, and a stale `app.js` against fresh PHP pages breaks every page.
 
+### Install app (Android home screen)
+
+- `manifest.json` (app root, so its relative `start_url`/`scope`/icon paths resolve under `/ledger/`) + `assets/icons/` PNGs. The PNGs are rendered from the committed `icon.svg` / `icon-maskable.svg` (`rsvg-convert -w N -h N`); regenerate them if the mark changes.
+- Linked from `header.php` and `login.php` with `crossorigin="use-credentials"`, so the manifest request carries InfinityFree's bot-check cookie instead of getting the challenge page.
+- `#install-btn` in the top bar starts `hidden`; the block at the end of `app.js` reveals it only on phones, outside standalone, after `beforeinstallprompt`. Elsewhere it leaves the event alone (no `preventDefault`), so desktop Chrome keeps its own install UI. No service worker on purpose: it would cache stale JS on the hosting.
+
 `footer.php` closes the layout divs and loads Bootstrap JS, Chart.js, and `assets/js/app.js` in that order. Page-specific `<script>` blocks stay inline in each page file, after `include 'footer.php'`.
 
 ### Shared JS Utilities (assets/js/app.js)
@@ -111,4 +118,4 @@ Defines global JS helpers used across all pages:
 Specs live in `features/`.
 
 - Dark UI refresh — built
-- Install app (Android home screen) — planned
+- Install app (Android home screen) — built
