@@ -1,0 +1,7 @@
+# The app manifest is named manifest.css on purpose: InfinityFree's bot check
+# challenges .json requests, so Google's WebAPK server (which fetches without
+# the bot-check cookie) would get the challenge page and Android installs
+# would fail silently. .css skips the check; this gives it the right type.
+<Files "manifest.css">
+  ForceType application/manifest+json
+</Files>

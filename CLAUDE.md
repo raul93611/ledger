@@ -79,7 +79,7 @@ Link local CSS/JS through `asset_url()` (`helpers.php`), which appends `?v=<mtim
 
 ### Install app (Android home screen)
 
-- `manifest.json` (app root, so its relative `start_url`/`scope`/icon paths resolve under `/ledger/`) + `assets/icons/` PNGs. The PNGs are rendered from the committed `icon.svg` / `icon-maskable.svg` (`rsvg-convert -w N -h N`); regenerate them if the mark changes.
+- `manifest.css` (app root, so its relative `start_url`/`scope`/icon paths resolve under `/ledger/`) + `assets/icons/` PNGs. It is JSON; the `.css` name is deliberate: InfinityFree's bot check challenges `.json`/`.js`/`.webmanifest` but skips `.css`/`.png`/`.svg`, and Google's WebAPK server fetches without the cookie, so a `.json` manifest made Android installs fail silently. `.htaccess` sets its type to `application/manifest+json`. Don't rename it back. The PNGs are rendered from the committed `icon.svg` / `icon-maskable.svg` (`rsvg-convert -w N -h N`); regenerate them if the mark changes.
 - Linked from `header.php` and `login.php` with `crossorigin="use-credentials"`, so the manifest request carries InfinityFree's bot-check cookie instead of getting the challenge page.
 - `#install-btn` in the top bar starts `hidden`; the block at the end of `app.js` reveals it only on phones, outside standalone, after `beforeinstallprompt`. Elsewhere it leaves the event alone (no `preventDefault`), so desktop Chrome keeps its own install UI. No service worker on purpose: it would cache stale JS on the hosting.
 

@@ -30,7 +30,7 @@ function skeleton_rows(int $cols, int $rows = 5): string
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#09090B">
-  <link rel="manifest" href="<?= asset_url('manifest.json') ?>" crossorigin="use-credentials">
+  <link rel="manifest" href="<?= asset_url('manifest.css') ?>" crossorigin="use-credentials">
   <title><?= htmlspecialchars($page_title ?? 'MyFinance') ?> — MyFinance</title>
 
   <!-- Google Fonts: Manrope -->

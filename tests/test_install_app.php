@@ -33,8 +33,13 @@ $login  = src('login.php');
 // ------------------------------------------------------------
 echo "9. Manifest parses with all icons and no installability errors\n";
 // ------------------------------------------------------------
-$manifest = json_decode(src('manifest.json'), true);
-check('manifest.json exists in the app root and is valid JSON', is_array($manifest));
+// Served as manifest.css: the hosting's bot check skips .css but challenges
+// .json, so Google's WebAPK server (no cookie) would get the challenge page.
+check('no manifest.json left behind (the hosting would challenge it)', !is_file("$root/manifest.json"));
+$manifest = json_decode(src('manifest.css'), true);
+check('manifest.css exists in the app root and is valid JSON', is_array($manifest));
+check('.htaccess serves manifest.css as application/manifest+json',
+    (bool) preg_match('/<Files\s+"manifest\.css">\s*ForceType\s+application\/manifest\+json\s*<\/Files>/', src('.htaccess')));
 $manifest = is_array($manifest) ? $manifest : [];
 $expect = [
     'name' => 'MyFinance', 'short_name' => 'MyFinance',
@@ -100,8 +105,8 @@ foreach (array_filter($icons, fn ($i) => ($i['purpose'] ?? 'any') === 'any') as 
 echo "9. Both pages declare the manifest through asset_url(), with credentials\n";
 // ------------------------------------------------------------
 foreach (['header.php' => $header, 'login.php' => $login] as $p => $html) {
-    check("$p links manifest.json via asset_url() with crossorigin=\"use-credentials\"",
-        (bool) preg_match('/<link\s+rel="manifest"\s+href="<\?= asset_url\(\'manifest\.json\'\) \?>"\s+crossorigin="use-credentials">/', $html));
+    check("$p links manifest.css via asset_url() with crossorigin=\"use-credentials\"",
+        (bool) preg_match('/<link\s+rel="manifest"\s+href="<\?= asset_url\(\'manifest\.css\'\) \?>"\s+crossorigin="use-credentials">/', $html));
 }
 
 // ------------------------------------------------------------
