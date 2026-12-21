@@ -54,7 +54,7 @@ $now_year  = (int) date('Y');
     <h2 class="card-title-sm" id="list-title">Expense List</h2>
     <span class="count-pill" id="expense-count" data-testid="expense-count">–</span>
     <form class="filter-bar ms-md-auto" onsubmit="event.preventDefault(); loadExpenses();">
-      <label class="visually-hidden-label" for="f-month">Month</label>
+      <label class="visually-hidden" for="f-month">Month</label>
       <select id="f-month" class="form-select form-select-sm">
         <?php for ($m = 1; $m <= 12; $m++): ?>
           <option value="<?= $m ?>" <?= $m == $now_month ? 'selected' : '' ?>>
@@ -62,13 +62,13 @@ $now_year  = (int) date('Y');
           </option>
         <?php endfor; ?>
       </select>
-      <label class="visually-hidden-label" for="f-year">Year</label>
+      <label class="visually-hidden" for="f-year">Year</label>
       <select id="f-year" class="form-select form-select-sm">
         <?php for ($y = $now_year + 1; $y >= $now_year - 4; $y--): ?>
           <option value="<?= $y ?>" <?= $y == $now_year ? 'selected' : '' ?>><?= $y ?></option>
         <?php endfor; ?>
       </select>
-      <label class="visually-hidden-label" for="f-category">Category</label>
+      <label class="visually-hidden" for="f-category">Category</label>
       <select id="f-category" class="form-select form-select-sm">
         <option value="all">All categories</option>
         <option value="rent">Rent</option>
@@ -86,7 +86,7 @@ $now_year  = (int) date('Y');
     </form>
   </div>
   <div class="table-wrap">
-    <table class="table table-hover" id="expense-table">
+    <table class="table table-hover table-stack expense-table" id="expense-table">
       <thead>
         <tr>
           <th scope="col">Category</th>
@@ -95,7 +95,7 @@ $now_year  = (int) date('Y');
           <th scope="col" class="d-none d-md-table-cell">Period</th>
           <th scope="col">Status</th>
           <th scope="col" class="d-none d-md-table-cell">Paid On</th>
-          <th scope="col" class="text-end"><span class="visually-hidden-label">Actions</span></th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody id="expense-tbody">

@@ -193,7 +193,7 @@ function renderInvestments(rows) {
           <span class="stat-label">${escHtml(m.label)}</span>
           <span class="stat-icon ${tone}" aria-hidden="true"><i class="bi ${m.icon}"></i></span>
         </div>
-        <div class="stat-value ${valuation === null ? 'is-muted' : ''}">${valuation === null ? 'No valuation' : '$ ' + fmtMoney(valuation)}</div>
+        <div class="stat-value ${valuation === null ? 'text-muted' : ''}">${valuation === null ? 'No valuation' : '$ ' + fmtMoney(valuation)}</div>
         <div class="stat-sub">$ ${fmtMoney(capital)} in${revTxt}</div>
       </a>`;
   }).join('');

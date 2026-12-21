@@ -75,7 +75,7 @@ include 'header.php';
             <th scope="col">Date</th>
             <th scope="col" class="text-end">Amount</th>
             <th scope="col">Notes</th>
-            <th scope="col" class="text-end"><span class="visually-hidden-label">Actions</span></th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody id="payments-tbody">
@@ -130,11 +130,11 @@ function renderLoanInfo(loan) {
       </div>
       <div class="stat-card" data-testid="loan-paid">
         <span class="stat-label">Total Paid</span>
-        <div class="stat-value stat-value-md is-success">${symbol}${fmtMoney(paid)}</div>
+        <div class="stat-value stat-value-md text-success">${symbol}${fmtMoney(paid)}</div>
       </div>
       <div class="stat-card" data-testid="loan-remaining">
         <span class="stat-label">Remaining</span>
-        <div class="stat-value stat-value-md ${isRepaid ? '' : 'is-danger'}">
+        <div class="stat-value stat-value-md ${isRepaid ? '' : 'text-danger'}">
           ${isRepaid ? '<span class="status-badge status-paid">Repaid</span>' : symbol + fmtMoney(remaining)}
         </div>
       </div>

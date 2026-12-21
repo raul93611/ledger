@@ -84,7 +84,7 @@ $investments = [
           <th scope="col">Type</th>
           <th scope="col" class="text-end">Amount</th>
           <th scope="col">Notes</th>
-          <th scope="col" class="text-end"><span class="visually-hidden-label">Actions</span></th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody id="tx-tbody-<?= $key ?>">
@@ -177,7 +177,7 @@ function renderStats(name, s) {
 
   const noVal  = valuation === null;
   const up     = revenue !== null && revenue >= 0;
-  const revCls = revenue === null ? 'is-muted' : (up ? 'is-success' : 'is-danger');
+  const revCls = revenue === null ? 'text-muted' : (up ? 'text-success' : 'text-danger');
   const sign   = up ? '+' : '−';
   const count  = s.entry_count ?? 0;
 
@@ -189,7 +189,7 @@ function renderStats(name, s) {
     </div>
     <div class="stat-item">
       <span class="stat-label">Current Value</span>
-      <span class="stat-value ${noVal ? 'is-muted' : ''}">${noVal ? '—' : '$ ' + fmtMoney(valuation)}</span>
+      <span class="stat-value ${noVal ? 'text-muted' : ''}">${noVal ? '—' : '$ ' + fmtMoney(valuation)}</span>
       <span class="stat-sub">${noVal ? 'No valuation yet' : 'latest snapshot'}</span>
     </div>
     <div class="stat-item">
@@ -359,18 +359,15 @@ const MODAL_CONFIG = {
   entry: {
     title : 'Add Capital Entry',
     hint  : 'Record money you put into this investment. Enter a negative amount to record a withdrawal.',
-    header: 'tx-entry'
   },
   valuation: {
     title : 'Record Current Value',
     hint  : 'Enter the total current value of this investment (capital + gains).',
-    header: 'tx-valuation'
   }
 };
 
 function openModal(name, label, symbol, type) {
   const cfg = MODAL_CONFIG[type];
-  document.getElementById('tx-modal-header').className = `modal-header ${cfg.header}`;
   document.getElementById('txModalLabel').textContent  = `${cfg.title} — ${label}`;
   document.getElementById('tx-modal-hint').textContent = cfg.hint;
   document.getElementById('tx-name').value             = name;

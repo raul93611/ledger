@@ -41,7 +41,7 @@ include 'header.php';
   </div>
   <div class="stat-card" data-testid="stat-sum-repaid">
     <div class="stat-top"><span class="stat-label">Fully Repaid</span></div>
-    <div class="stat-value stat-value-md is-success" id="sum-repaid"><span class="sk sk-num-sm"></span></div>
+    <div class="stat-value stat-value-md text-success" id="sum-repaid"><span class="sk sk-num-sm"></span></div>
   </div>
 </div>
 
@@ -52,7 +52,7 @@ include 'header.php';
     <span class="card-meta d-none d-md-inline">Select a loan to see its payments</span>
   </div>
   <div class="table-wrap">
-    <table class="table table-hover loans-table">
+    <table class="table table-hover table-stack loans-table">
       <thead>
         <tr>
           <th scope="col">Borrower</th>
@@ -62,7 +62,7 @@ include 'header.php';
           <th scope="col" class="text-end">Remaining</th>
           <th scope="col" class="col-progress">Progress</th>
           <th scope="col">Since</th>
-          <th scope="col" class="text-end"><span class="visually-hidden-label">Actions</span></th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody id="loans-tbody">

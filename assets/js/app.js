@@ -132,18 +132,15 @@ function emptyRow(cols, icon, text, actionHtml = '') {
 /* ============================================================
    Charts — shared dark defaults, colours from the CSS tokens
 ============================================================ */
+const rootStyle = getComputedStyle(document.documentElement);   /* read once */
 function cssToken(name, fallback) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
+  return rootStyle.getPropertyValue(name).trim() || fallback;
 }
 
 const CHART_COLORS = {
-  accent     : cssToken('--accent',      '#5E5CE6'),
-  accentSoft : cssToken('--accent-soft', '#2C2B5C'),
   success    : cssToken('--success',     '#6CCB9C'),
   warning    : cssToken('--warning',     '#E3B866'),
   danger     : cssToken('--danger',      '#F2858B'),
-  info       : cssToken('--info',        '#7FB2F0'),
   neutral    : cssToken('--neutral',     '#5A5A63'),
   /* translucent fill under a line series */
   fill       : hex => hex + '1F'

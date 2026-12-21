@@ -105,7 +105,7 @@ function skeleton_rows(int $cols, int $rows = 5): string
     </header>
 
     <!-- Toast container -->
-    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite"></div>
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0" aria-live="polite"></div>
 
     <!-- Page content -->
     <main class="app-content">
