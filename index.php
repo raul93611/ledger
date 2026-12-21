@@ -9,134 +9,103 @@ $active_page = 'dashboard';
 include 'header.php';
 ?>
 
+<div class="page-hdr">
+  <div class="page-hdr-text">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub" id="dashboard-period">Overview for <?= date('F Y') ?></p>
+  </div>
+</div>
+
 <!-- ======================================================
      Expenses row
 ====================================================== -->
-<p class="section-label"><i class="bi bi-receipt"></i>This Month's Expenses &nbsp;<span id="dashboard-period" class="text-muted fw-normal" style="text-transform:none;letter-spacing:0"></span></p>
-
-<div class="row g-3 mb-4">
-  <!-- Paid -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#1cb35b">
-        <i class="bi bi-check2-circle"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Paid</span>
-        <span class="info-box-number" id="exp-paid">—</span>
-        <span class="info-box-sub"  id="exp-paid-count"></span>
+<section class="section" aria-labelledby="sec-expenses">
+  <div class="section-hdr">
+    <h2 class="section-title" id="sec-expenses">This Month's Expenses</h2>
+    <a href="expenses.php" class="section-link">View all →</a>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" data-testid="stat-exp-total">
+      <div class="stat-top">
+        <span class="stat-label">Total</span>
+        <span class="stat-icon tone-accent" aria-hidden="true"><i class="bi bi-receipt"></i></span>
       </div>
+      <div class="stat-value" id="exp-total"><span class="sk sk-num"></span></div>
+      <div class="stat-sub" id="exp-total-count"><span class="sk sk-line"></span></div>
+    </div>
+    <div class="stat-card" data-testid="stat-exp-paid">
+      <div class="stat-top">
+        <span class="stat-label">Paid</span>
+        <span class="stat-icon tone-success" aria-hidden="true"><i class="bi bi-check2"></i></span>
+      </div>
+      <div class="stat-value" id="exp-paid"><span class="sk sk-num"></span></div>
+      <div class="stat-sub" id="exp-paid-count"><span class="sk sk-line"></span></div>
+    </div>
+    <div class="stat-card" data-testid="stat-exp-pending">
+      <div class="stat-top">
+        <span class="stat-label">Pending</span>
+        <span class="stat-icon tone-warning" aria-hidden="true"><i class="bi bi-clock"></i></span>
+      </div>
+      <div class="stat-value" id="exp-pending"><span class="sk sk-num"></span></div>
+      <div class="stat-sub" id="exp-pending-count"><span class="sk sk-line"></span></div>
     </div>
   </div>
-  <!-- Pending -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#f59e0b">
-        <i class="bi bi-clock"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Pending</span>
-        <span class="info-box-number" id="exp-pending">—</span>
-        <span class="info-box-sub"  id="exp-pending-count"></span>
-      </div>
-    </div>
-  </div>
-  <!-- Total -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#0d6efd">
-        <i class="bi bi-receipt"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Total</span>
-        <span class="info-box-number" id="exp-total">—</span>
-        <span class="info-box-sub"  id="exp-total-count"></span>
-      </div>
-    </div>
-  </div>
-  <!-- Link -->
-  <div class="col-6 col-xl-3 d-flex">
-    <a href="expenses.php" class="small-box flex-grow-1" style="background:linear-gradient(135deg,#0d6efd,#0a58ca)">
-      <div class="inner">
-        <h3 style="font-size:1.1rem">View All</h3>
-        <p>Expenses</p>
-      </div>
-      <i class="bi bi-arrow-right-circle box-icon"></i>
-      <span class="small-box-footer">Go to Expenses <i class="bi bi-chevron-right"></i></span>
-    </a>
-  </div>
-</div>
+</section>
 
 <!-- ======================================================
      Loans row
 ====================================================== -->
-<p class="section-label"><i class="bi bi-cash-coin"></i>Outstanding Loans</p>
-
-<div class="row g-3 mb-4">
-  <!-- USD -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#059669">
-        <i class="bi bi-currency-dollar"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Remaining <span class="badge bg-success ms-1">USD</span></span>
-        <span class="info-box-number" id="loan-usd-remaining">—</span>
-        <span class="info-box-sub"   id="loan-usd-meta"></span>
+<section class="section" aria-labelledby="sec-loans">
+  <div class="section-hdr">
+    <h2 class="section-title" id="sec-loans">Outstanding Loans</h2>
+    <a href="loans.php" class="section-link">View all →</a>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" data-testid="stat-loan-usd">
+      <div class="stat-top">
+        <span class="stat-label">Remaining <span class="curr-badge curr-usd">USD</span></span>
+        <span class="stat-icon tone-success" aria-hidden="true"><i class="bi bi-currency-dollar"></i></span>
       </div>
+      <div class="stat-value" id="loan-usd-remaining"><span class="sk sk-num"></span></div>
+      <div class="stat-sub" id="loan-usd-meta"><span class="sk sk-line"></span></div>
+    </div>
+    <div class="stat-card" data-testid="stat-loan-bs">
+      <div class="stat-top">
+        <span class="stat-label">Remaining <span class="curr-badge curr-bs">Bs</span></span>
+        <span class="stat-icon tone-accent" aria-hidden="true"><i class="bi bi-cash"></i></span>
+      </div>
+      <div class="stat-value" id="loan-bs-remaining"><span class="sk sk-num"></span></div>
+      <div class="stat-sub" id="loan-bs-meta"><span class="sk sk-line"></span></div>
+    </div>
+    <div class="stat-card" data-testid="stat-loan-count">
+      <div class="stat-top">
+        <span class="stat-label">Total Loans</span>
+        <span class="stat-icon tone-info" aria-hidden="true"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="stat-value" id="loan-count"><span class="sk sk-num"></span></div>
+      <div class="stat-sub">All currencies</div>
     </div>
   </div>
-  <!-- Bs -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#2563eb">
-        <i class="bi bi-cash"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Remaining <span class="badge bg-primary ms-1">Bs</span></span>
-        <span class="info-box-number" id="loan-bs-remaining">—</span>
-        <span class="info-box-sub"   id="loan-bs-meta"></span>
-      </div>
-    </div>
-  </div>
-  <!-- Count -->
-  <div class="col-6 col-xl-3 d-flex">
-    <div class="info-box flex-grow-1">
-      <span class="info-box-icon" style="background:#7c3aed">
-        <i class="bi bi-people"></i>
-      </span>
-      <div class="info-box-content">
-        <span class="info-box-text">Total Loans</span>
-        <span class="info-box-number" id="loan-count">—</span>
-        <span class="info-box-sub">All currencies</span>
-      </div>
-    </div>
-  </div>
-  <!-- Link -->
-  <div class="col-6 col-xl-3 d-flex">
-    <a href="loans.php" class="small-box flex-grow-1" style="background:linear-gradient(135deg,#059669,#047857)">
-      <div class="inner">
-        <h3 style="font-size:1.1rem">View All</h3>
-        <p>Loans</p>
-      </div>
-      <i class="bi bi-arrow-right-circle box-icon"></i>
-      <span class="small-box-footer">Go to Loans <i class="bi bi-chevron-right"></i></span>
-    </a>
-  </div>
-</div>
+</section>
 
 <!-- ======================================================
      Investments row
 ====================================================== -->
-<p class="section-label"><i class="bi bi-graph-up-arrow"></i>Investments</p>
-
-<div class="row g-3 mb-2" id="investments-dash">
-  <div class="col-12">
-    <div class="text-center py-4 text-muted small">
-      <div class="spinner-border spinner-border-sm me-1" role="status"></div> Loading…
-    </div>
+<section class="section" aria-labelledby="sec-investments">
+  <div class="section-hdr">
+    <h2 class="section-title" id="sec-investments">Investments</h2>
+    <a href="investments.php" class="section-link">View all →</a>
   </div>
-</div>
+  <div class="stat-grid" id="investments-dash" aria-busy="true">
+    <?php for ($i = 0; $i < 2; $i++): ?>
+    <div class="stat-card">
+      <div class="stat-top"><span class="sk sk-line"></span></div>
+      <span class="sk sk-num"></span>
+      <span class="sk sk-line"></span>
+    </div>
+    <?php endfor; ?>
+  </div>
+</section>
 
 <?php include 'footer.php'; ?>
 
@@ -154,6 +123,7 @@ async function loadDashboard() {
     renderLoans(loanData);
     renderInvestments(invData);
   } catch (err) {
+    clearSkeletons();
     showToast('Failed to load dashboard data', 'danger');
   }
 }
@@ -162,7 +132,7 @@ async function loadDashboard() {
 function renderExpenses(d) {
   const m = new Date().getMonth() + 1;
   const y = new Date().getFullYear();
-  document.getElementById('dashboard-period').textContent = `— ${MONTHS[m]} ${y}`;
+  document.getElementById('dashboard-period').textContent = `Overview for ${MONTHS[m]} ${y}`;
 
   const paid    = parseFloat(d.total_paid    || 0);
   const pending = parseFloat(d.total_pending || 0);
@@ -191,65 +161,46 @@ function renderLoans(d) {
 /* ---- Investments ---- */
 function renderInvestments(rows) {
   const container = document.getElementById('investments-dash');
+  container.removeAttribute('aria-busy');
 
   if (!rows || !rows.length) {
-    container.innerHTML = '<div class="col-12"><p class="text-muted small">No investment data yet.</p></div>';
+    container.outerHTML = `<div class="card" id="investments-dash">${emptyState('bi-graph-up-arrow',
+      'No investment data yet', '<a href="investments.php" class="btn btn-primary btn-sm">Go to Investments</a>')}</div>`;
     return;
   }
 
   const meta = {
-    stocks        : { label: 'Stocks',       gradient: 'linear-gradient(135deg,#0dcaf0,#0aa8c7)', icon: 'bi-graph-up-arrow' },
-    delfi_stellar : { label: 'Delfi Stellar', gradient: 'linear-gradient(135deg,#f59e0b,#d97706)', icon: 'bi-stars'          }
+    stocks        : { label: 'Stocks',        icon: 'bi-graph-up-arrow' },
+    delfi_stellar : { label: 'Delfi Stellar', icon: 'bi-stars'          }
   };
 
-  let html = '';
-
-  rows.forEach(r => {
-    const m         = meta[r.name] || { label: r.name, gradient: 'linear-gradient(135deg,#6c757d,#495057)', icon: 'bi-bar-chart' };
+  container.innerHTML = rows.map(r => {
+    const m         = meta[r.name] || { label: r.name, icon: 'bi-bar-chart' };
     const capital   = parseFloat(r.total_capital  || 0);
     const valuation = r.current_value != null ? parseFloat(r.current_value) : null;
     const revenue   = r.revenue       != null ? parseFloat(r.revenue)       : null;
     const revPct    = r.revenue_pct   != null ? parseFloat(r.revenue_pct)   : null;
 
-    const noVal  = valuation === null;
-    const revCls = revenue === null ? '' : (revenue >= 0 ? 'text-success' : 'text-danger');
-    const revPfx = revenue != null && revenue >= 0 ? '+' : '';
+    const up     = revenue !== null && revenue >= 0;
+    const tone   = revenue === null ? 'tone-accent' : (up ? 'tone-success' : 'tone-danger');
+    const sign   = up ? '+' : '−';
+    const revTxt = revenue === null ? ''
+      : ` · <span class="${up ? 'text-success' : 'text-danger'}">${sign}$ ${fmtMoney(Math.abs(revenue))} (${sign}${fmtMoney(Math.abs(revPct || 0))}%)</span>`;
 
-    html += `
-      <div class="col-12 col-md-6 col-xl-4">
-        <div class="small-box" style="background:${m.gradient}">
-          <div class="inner">
-            <h3>${noVal ? '—' : '$ ' + fmtMoney(valuation)}</h3>
-            <p>${m.label}</p>
-            <div class="mt-2 d-flex flex-wrap gap-3" style="font-size:.75rem;opacity:.9">
-              <span><i class="bi bi-plus-circle me-1"></i>$ ${fmtMoney(capital)} in</span>
-              ${revenue !== null
-                ? `<span class="fw-bold">${revPfx}$ ${fmtMoney(Math.abs(revenue))} (${revPfx}${fmtMoney(Math.abs(revPct || 0))}%)</span>`
-                : ''}
-            </div>
-          </div>
-          <i class="bi ${m.icon} box-icon"></i>
-          <a href="investments.php" class="small-box-footer">
-            View details <i class="bi bi-chevron-right"></i>
-          </a>
+    return `
+      <a href="investments.php" class="stat-card" data-testid="stat-inv-${escHtml(r.name)}">
+        <div class="stat-top">
+          <span class="stat-label">${escHtml(m.label)}</span>
+          <span class="stat-icon ${tone}" aria-hidden="true"><i class="bi ${m.icon}"></i></span>
         </div>
-      </div>`;
-  });
+        <div class="stat-value ${valuation === null ? 'is-muted' : ''}">${valuation === null ? 'No valuation' : '$ ' + fmtMoney(valuation)}</div>
+        <div class="stat-sub">$ ${fmtMoney(capital)} in${revTxt}</div>
+      </a>`;
+  }).join('');
+}
 
-  /* "View all" tile */
-  html += `
-    <div class="col-12 col-md-6 col-xl-4 d-flex">
-      <a href="investments.php"
-         class="small-box flex-grow-1" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
-        <div class="inner">
-          <h3 style="font-size:1.1rem">View All</h3>
-          <p>Investments</p>
-        </div>
-        <i class="bi bi-arrow-right-circle box-icon"></i>
-        <span class="small-box-footer">Go to Investments <i class="bi bi-chevron-right"></i></span>
-      </a>
-    </div>`;
-
-  container.innerHTML = html;
+/* Replace any skeleton left after a failed load with a dash */
+function clearSkeletons() {
+  document.querySelectorAll('.app-content .sk').forEach(s => s.replaceWith('—'));
 }
 </script>

@@ -2,7 +2,7 @@
 
 Give MyFinance a modern, dark-only Linear/Vercel-style look across every screen, and polish how existing information is laid out. No new data or features.
 
-**Status:** planned
+**Status:** built
 
 ## Where it fits
 

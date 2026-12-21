@@ -9,108 +9,108 @@ $active_page = 'investments';
 include 'header.php';
 
 $investments = [
-    'stocks'        => ['label' => 'Stocks',       'icon' => 'bi-graph-up-arrow', 'color' => 'info',    'symbol' => '$'],
-    'delfi_stellar' => ['label' => 'Delfi Stellar', 'icon' => 'bi-stars',          'color' => 'warning', 'symbol' => '$'],
+    'stocks'        => ['label' => 'Stocks',        'icon' => 'bi-graph-up-arrow', 'tone' => 'tone-accent',  'symbol' => '$'],
+    'delfi_stellar' => ['label' => 'Delfi Stellar', 'icon' => 'bi-stars',          'tone' => 'tone-warning', 'symbol' => '$'],
 ];
 ?>
 
 <div class="page-hdr">
-  <h5><i class="bi bi-graph-up-arrow text-primary"></i>Investments</h5>
+  <div class="page-hdr-text">
+    <h1 class="page-title">Investments</h1>
+    <p class="page-sub">Capital in, latest valuation and the gap between them</p>
+  </div>
 </div>
 
 <?php foreach ($investments as $key => $meta): ?>
 <!-- ========== <?= $meta['label'] ?> ========== -->
-<div class="card mb-4" id="section-<?= $key ?>">
+<section class="card inv-card" id="section-<?= $key ?>" aria-labelledby="title-<?= $key ?>" data-testid="inv-<?= $key ?>">
 
   <!-- Card header -->
-  <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between py-2 flex-wrap gap-2">
-    <span class="fw-bold">
-      <i class="<?= $meta['icon'] ?> me-2 text-<?= $meta['color'] ?>"></i><?= $meta['label'] ?>
-    </span>
-    <div class="d-flex gap-2">
-      <button class="btn btn-sm btn-outline-light"
+  <div class="card-header">
+    <span class="stat-icon inv-icon <?= $meta['tone'] ?>" aria-hidden="true"><i class="bi <?= $meta['icon'] ?>"></i></span>
+    <h2 class="card-title-sm" id="title-<?= $key ?>"><?= $meta['label'] ?></h2>
+    <div class="page-actions">
+      <button class="btn btn-sm btn-outline-secondary"
               onclick="openModal('<?= $key ?>', '<?= $meta['label'] ?>', '<?= $meta['symbol'] ?>', 'entry')">
-        <i class="bi bi-plus-circle me-1"></i>Add Capital
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>Add Capital
       </button>
-      <button class="btn btn-sm btn-<?= $meta['color'] ?>"
+      <button class="btn btn-sm btn-primary"
               onclick="openModal('<?= $key ?>', '<?= $meta['label'] ?>', '<?= $meta['symbol'] ?>', 'valuation')">
-        <i class="bi bi-currency-dollar me-1"></i>Record Value
+        <i class="bi bi-currency-dollar" aria-hidden="true"></i>Record Value
       </button>
     </div>
   </div>
 
   <!-- Stats -->
-  <div class="card-body border-bottom">
-    <div class="row g-3" id="stats-<?= $key ?>">
-      <div class="col-12 text-center text-muted py-2">
-        <div class="spinner-border spinner-border-sm me-1"></div> Loading…
+  <div class="card-body">
+    <div class="stat-strip" id="stats-<?= $key ?>">
+      <?php foreach (['Total Capital In', 'Current Value', 'Revenue', 'Revenue %'] as $lbl): ?>
+      <div class="stat-item">
+        <span class="stat-label"><?= $lbl ?></span>
+        <span class="sk sk-num-sm"></span>
       </div>
+      <?php endforeach; ?>
     </div>
   </div>
 
   <!-- Chart -->
-  <div class="card-body border-bottom">
-    <h6 class="fw-semibold small text-muted mb-3">
-      <i class="bi bi-bar-chart-line me-1"></i>Portfolio Value vs Capital Invested
-    </h6>
-    <div style="position:relative; height:240px">
-      <canvas id="chart-<?= $key ?>"></canvas>
+  <div class="card-body">
+    <h3 class="inv-section-title">Portfolio Value vs Capital Invested</h3>
+    <div class="chart-box chart-sm">
+      <canvas id="chart-<?= $key ?>" role="img" aria-label="<?= $meta['label'] ?> portfolio value and capital invested over time"></canvas>
     </div>
-    <p class="text-center text-muted small mt-2 mb-0" id="chart-empty-<?= $key ?>" style="display:none">
-      Record at least one valuation to see the chart.
-    </p>
+    <div id="chart-empty-<?= $key ?>" hidden>
+      <div class="empty-state">
+        <span class="empty-state-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+        <p class="empty-state-text">Record at least one valuation to see the chart</p>
+      </div>
+    </div>
   </div>
 
   <!-- History table -->
-  <div class="card-body p-0">
-    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
-      <span class="fw-semibold small"><i class="bi bi-list-ul me-1"></i>History</span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-secondary" id="tx-count-<?= $key ?>">—</span>
-        <button class="btn btn-outline-secondary btn-sm py-0 px-2" id="tx-toggle-<?= $key ?>"
-                style="display:none;font-size:.72rem" onclick="toggleHistory('<?= $key ?>')">
-          Show all
-        </button>
-      </div>
-    </div>
-    <div class="table-responsive">
-      <table class="table table-hover table-sm mb-0 small align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th class="text-end">Amount</th>
-            <th>Notes</th>
-            <th class="text-center">Del</th>
-          </tr>
-        </thead>
-        <tbody id="tx-tbody-<?= $key ?>">
-          <tr><td colspan="5" class="text-center py-3 text-muted">
-            <div class="spinner-border spinner-border-sm me-1"></div> Loading…
-          </td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="inv-history-hdr">
+    <h3 class="card-title-sm">History</h3>
+    <span class="count-pill" id="tx-count-<?= $key ?>">–</span>
+    <button class="btn btn-outline-secondary btn-sm ms-auto" id="tx-toggle-<?= $key ?>" hidden
+            onclick="toggleHistory('<?= $key ?>')">
+      Show all
+    </button>
+  </div>
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Type</th>
+          <th scope="col" class="text-end">Amount</th>
+          <th scope="col">Notes</th>
+          <th scope="col" class="text-end"><span class="visually-hidden-label">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="tx-tbody-<?= $key ?>">
+        <?= skeleton_rows(5, 3) ?>
+      </tbody>
+    </table>
   </div>
 
-</div><!-- /.card -->
+</section>
 <?php endforeach; ?>
 
 <!-- ========== Modal ========== -->
-<div class="modal fade" id="txModal" tabindex="-1" aria-labelledby="txModalLabel" aria-hidden="true">
+<div class="modal fade" id="txModal" tabindex="-1" aria-labelledby="txModalLabel" aria-hidden="true" data-testid="tx-modal">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
+    <div class="modal-content">
       <div class="modal-header" id="tx-modal-header">
-        <h6 class="modal-title fw-bold" id="txModalLabel"></h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <h2 class="modal-title" id="txModalLabel"></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <p class="text-muted small mb-3" id="tx-modal-hint"></p>
+        <p class="modal-hint" id="tx-modal-hint"></p>
         <form id="tx-form" novalidate>
           <input type="hidden" name="name" id="tx-name">
           <input type="hidden" name="type" id="tx-type">
           <div class="mb-3">
-            <label class="form-label fw-semibold small">Amount <span class="text-danger">*</span></label>
+            <label class="form-label" for="tx-amount">Amount <span class="req">*</span></label>
             <div class="input-group">
               <span class="input-group-text" id="tx-symbol">$</span>
               <input type="number" name="amount" id="tx-amount" class="form-control"
@@ -118,21 +118,19 @@ $investments = [
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
-            <input type="date" name="investment_date" class="form-control" required
+            <label class="form-label" for="tx-date">Date <span class="req">*</span></label>
+            <input type="date" name="investment_date" id="tx-date" class="form-control" required
                    value="<?= date('Y-m-d') ?>">
           </div>
           <div class="mb-0">
-            <label class="form-label fw-semibold small">Notes</label>
-            <textarea name="notes" class="form-control" rows="2" placeholder="Optional…"></textarea>
+            <label class="form-label" for="tx-notes">Notes</label>
+            <textarea name="notes" id="tx-notes" class="form-control" rows="2" placeholder="Optional…"></textarea>
           </div>
         </form>
       </div>
-      <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" id="tx-save-btn">
-          <i class="bi bi-check-lg me-1"></i>Save
-        </button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="tx-save-btn">Save</button>
       </div>
     </div>
   </div>
@@ -142,6 +140,7 @@ $investments = [
 
 <script>
 const charts = {};
+const INV_LABELS = <?= json_encode(array_map(fn ($m) => $m['label'], $investments)) ?>;
 
 document.addEventListener('DOMContentLoaded', () => {
   loadSection('stocks');
@@ -176,34 +175,30 @@ function renderStats(name, s) {
   const revenue   = s.revenue       != null ? parseFloat(s.revenue)       : null;
   const revPct    = s.revenue_pct   != null ? parseFloat(s.revenue_pct)   : null;
 
-  const noVal = valuation === null;
-  const revCls = revenue === null ? '' : (revenue >= 0 ? 'text-success' : 'text-danger');
-  const revPfx = revenue != null && revenue >= 0 ? '+' : '';
+  const noVal  = valuation === null;
+  const up     = revenue !== null && revenue >= 0;
+  const revCls = revenue === null ? 'is-muted' : (up ? 'is-success' : 'is-danger');
+  const sign   = up ? '+' : '−';
+  const count  = s.entry_count ?? 0;
 
   document.getElementById(`stats-${name}`).innerHTML = `
-    <div class="col-6 col-md-3">
-      <div class="stat-label">Total Capital In</div>
-      <div class="stat-value">$ ${fmtMoney(capital)}</div>
-      <small class="text-muted">${s.entry_count ?? 0} entr${(s.entry_count ?? 0) === 1 ? 'y' : 'ies'}</small>
+    <div class="stat-item">
+      <span class="stat-label">Total Capital In</span>
+      <span class="stat-value">$ ${fmtMoney(capital)}</span>
+      <span class="stat-sub">${count} entr${count === 1 ? 'y' : 'ies'}</span>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-label">Current Value</div>
-      <div class="stat-value ${noVal ? 'text-muted' : ''}">
-        ${noVal ? '—' : '$ ' + fmtMoney(valuation)}
-      </div>
-      <small class="text-muted">${noVal ? 'No valuation yet' : 'latest snapshot'}</small>
+    <div class="stat-item">
+      <span class="stat-label">Current Value</span>
+      <span class="stat-value ${noVal ? 'is-muted' : ''}">${noVal ? '—' : '$ ' + fmtMoney(valuation)}</span>
+      <span class="stat-sub">${noVal ? 'No valuation yet' : 'latest snapshot'}</span>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-label">Revenue</div>
-      <div class="stat-value ${revCls}">
-        ${revenue === null ? '—' : revPfx + '$ ' + fmtMoney(Math.abs(revenue))}
-      </div>
+    <div class="stat-item">
+      <span class="stat-label">Revenue</span>
+      <span class="stat-value ${revCls}">${revenue === null ? '—' : sign + '$ ' + fmtMoney(Math.abs(revenue))}</span>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-label">Revenue %</div>
-      <div class="stat-value ${revCls}">
-        ${revPct === null ? '—' : revPfx + fmtMoney(Math.abs(revPct)) + '%'}
-      </div>
+    <div class="stat-item">
+      <span class="stat-label">Revenue %</span>
+      <span class="stat-value ${revCls}">${revPct === null ? '—' : sign + fmtMoney(Math.abs(revPct)) + '%'}</span>
     </div>`;
 }
 
@@ -215,21 +210,24 @@ function renderChart(name, data) {
   const emptyNote = document.getElementById(`chart-empty-${name}`);
 
   if (!data.labels || !data.labels.length) {
-    canvas.style.display    = 'none';
-    emptyNote.style.display = 'block';
+    canvas.parentElement.hidden = true;
+    emptyNote.hidden            = false;
     return;
   }
 
-  canvas.style.display    = 'block';
-  emptyNote.style.display = 'none';
+  canvas.parentElement.hidden = false;
+  emptyNote.hidden            = true;
 
   if (charts[name]) charts[name].destroy();
 
-  const colorMap = {
-    stocks        : { value: '#0dcaf0', valueBg: 'rgba(13,202,240,.12)', capital: '#6c757d' },
-    delfi_stellar : { value: '#ffc107', valueBg: 'rgba(255,193,7,.12)',  capital: '#6c757d' }
+  /* value line is green above capital, red below — like the gain/loss figures */
+  const lastVal = +data.values[data.values.length - 1];
+  const lastCap = +data.capitals[data.capitals.length - 1];
+  const clr = {
+    value  : lastVal >= lastCap ? CHART_COLORS.success : CHART_COLORS.danger,
+    capital: CHART_COLORS.neutral
   };
-  const clr = colorMap[name] || { value: '#0d6efd', valueBg: 'rgba(13,110,253,.1)', capital: '#6c757d' };
+  clr.valueBg = CHART_COLORS.fill(clr.value);
   const pts  = data.labels.length <= 30 ? 4 : 2;
 
   charts[name] = new Chart(canvas, {
@@ -270,7 +268,7 @@ function renderChart(name, data) {
         legend: {
           display : true,
           position: 'bottom',
-          labels  : { boxWidth: 12, font: { size: 11 } }
+          align   : 'end'
         },
         tooltip: {
           callbacks: {
@@ -281,11 +279,10 @@ function renderChart(name, data) {
       scales: {
         x: {
           grid : { display: false },
-          ticks: { maxTicksLimit: 10, maxRotation: 45, font: { size: 10 } }
+          ticks: { maxTicksLimit: 10, maxRotation: 45 }
         },
         y: {
-          grid : { color: 'rgba(0,0,0,.05)' },
-          ticks: { callback: v => '$ ' + fmtMoney(v), font: { size: 10 } }
+          ticks: { callback: v => '$ ' + fmtMoney(v, 0) }
         }
       }
     }
@@ -305,7 +302,7 @@ function renderHistory(name, rows) {
   txExpanded[name] = false;
 
   const toggleBtn = document.getElementById(`tx-toggle-${name}`);
-  toggleBtn.style.display = rows.length > TX_PREVIEW ? '' : 'none';
+  toggleBtn.hidden = rows.length <= TX_PREVIEW;
 
   renderHistoryRows(name);
 }
@@ -317,26 +314,27 @@ function renderHistoryRows(name) {
   const visible  = expanded ? rows : rows.slice(0, TX_PREVIEW);
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No records yet.</td></tr>';
+    tbody.innerHTML = emptyRow(5, 'bi-journal-text', 'No records yet',
+      `<button class="btn btn-primary btn-sm" onclick="openModal('${name}', '${INV_LABELS[name]}', '$', 'entry')">Add Capital</button>`);
     return;
   }
 
   tbody.innerHTML = visible.map(r => {
     const isEntry = r.type === 'entry';
+    const amount  = parseFloat(r.amount);
     const badge   = isEntry
-      ? `<span class="badge bg-primary"><i class="bi bi-plus-circle me-1"></i>Capital Entry</span>`
-      : `<span class="badge bg-success"><i class="bi bi-currency-dollar me-1"></i>Valuation</span>`;
-    const amtCls  = isEntry ? 'text-primary' : 'text-success';
+      ? `<span class="status-badge ${amount < 0 ? 'status-withdrawal' : 'status-entry'}">Capital Entry</span>`
+      : '<span class="status-badge status-valuation">Valuation</span>';
+    const amtCls  = isEntry ? (amount < 0 ? 'text-danger' : 'text-primary') : 'text-success';
 
-    return `<tr>
-      <td class="text-nowrap">${fmtDate(r.investment_date)}</td>
+    return `<tr data-testid="tx-row-${r.id}">
+      <td class="num text-nowrap">${fmtDate(r.investment_date)}</td>
       <td>${badge}</td>
-      <td class="text-end fw-semibold ${amtCls}">$ ${fmtMoney(r.amount)}</td>
-      <td class="text-muted">${r.notes ? escHtml(r.notes) : '—'}</td>
-      <td class="text-center">
-        <button class="btn btn-outline-danger btn-sm py-0"
-                onclick="deleteTx(${r.id}, '${name}')" title="Delete">
-          <i class="bi bi-trash3"></i>
+      <td class="money ${amtCls}">${amount < 0 ? '−' : ''}$ ${fmtMoney(Math.abs(amount))}</td>
+      <td class="cell-muted">${r.notes ? escHtml(r.notes) : '—'}</td>
+      <td class="text-end">
+        <button class="btn-icon is-danger" onclick="deleteTx(${r.id}, '${name}')" title="Delete" aria-label="Delete record">
+          <i class="bi bi-trash3" aria-hidden="true"></i>
         </button>
       </td>
     </tr>`;
@@ -361,14 +359,12 @@ const MODAL_CONFIG = {
   entry: {
     title : 'Add Capital Entry',
     hint  : 'Record money you put into this investment. Enter a negative amount to record a withdrawal.',
-    header: 'bg-primary text-white',
-    close : 'btn-close-white'
+    header: 'tx-entry'
   },
   valuation: {
     title : 'Record Current Value',
     hint  : 'Enter the total current value of this investment (capital + gains).',
-    header: 'bg-success text-white',
-    close : 'btn-close-white'
+    header: 'tx-valuation'
   }
 };
 
@@ -380,8 +376,6 @@ function openModal(name, label, symbol, type) {
   document.getElementById('tx-name').value             = name;
   document.getElementById('tx-type').value             = type;
   document.getElementById('tx-symbol').textContent     = symbol;
-  document.getElementById('tx-save-btn').className     =
-    type === 'entry' ? 'btn btn-primary' : 'btn btn-success';
 
   // Reset form fields (keep hidden inputs)
   const form = document.getElementById('tx-form');
