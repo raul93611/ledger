@@ -74,6 +74,8 @@ Amount validation lives in `api/validation.php` (`validateInvestmentAmount`), a 
 - `assets/css/login.css` — login card layout only (loaded after app.css, uses its tokens and classes).
 - `assets/js/app.js` — all shared JS utilities. Loaded in `footer.php` after Bootstrap JS.
 
+Link local CSS/JS through `asset_url()` (`helpers.php`), which appends `?v=<mtime>`: the hosting caches static files, and a stale `app.js` against fresh PHP pages breaks every page.
+
 `footer.php` closes the layout divs and loads Bootstrap JS, Chart.js, and `assets/js/app.js` in that order. Page-specific `<script>` blocks stay inline in each page file, after `include 'footer.php'`.
 
 ### Shared JS Utilities (assets/js/app.js)
