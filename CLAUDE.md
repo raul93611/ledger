@@ -111,3 +111,4 @@ Defines global JS helpers used across all pages:
 Specs live in `features/`.
 
 - Dark UI refresh — built
+- Install app (Android home screen) — planned
