@@ -230,6 +230,14 @@ a:hover { color: #C9C8FF; }
   font-size: 15px;
 }
 
+/* right-hand top bar cluster: install icon (phones only) + avatar */
+.topbar-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-shrink: 0; }
+/* 32×32 visible, 44×44 tap area; the 12px gap absorbs the extra 6px */
+.topbar-install { position: relative; }
+.topbar-install::before { content: ""; position: absolute; inset: -6px; }
+.topbar-install:active { background: #222228; color: var(--text); }
+.topbar-install[hidden] { display: none; }
+
 .app-content {
   flex: 1;
   width: 100%;

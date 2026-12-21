@@ -30,6 +30,7 @@ function skeleton_rows(int $cols, int $rows = 5): string
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#09090B">
+  <link rel="manifest" href="<?= asset_url('manifest.json') ?>" crossorigin="use-credentials">
   <title><?= htmlspecialchars($page_title ?? 'MyFinance') ?> — MyFinance</title>
 
   <!-- Google Fonts: Manrope -->
@@ -100,8 +101,14 @@ function skeleton_rows(int $cols, int $rows = 5): string
         <span class="crumb-sep" aria-hidden="true">/</span>
         <span class="crumb-cur" aria-current="page"><?= htmlspecialchars($page_title ?? 'MyFinance') ?></span>
       </nav>
-      <div class="topbar-avatar" title="Admin" role="img" aria-label="Signed in as admin">
-        <i class="bi bi-person" aria-hidden="true"></i>
+      <div class="topbar-actions">
+        <!-- Install app: revealed by assets/js/app.js on phones when Chrome offers install -->
+        <button type="button" id="install-btn" class="btn-icon topbar-install" aria-label="Install app" title="Install app" hidden>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg>
+        </button>
+        <div class="topbar-avatar" title="Admin" role="img" aria-label="Signed in as admin">
+          <i class="bi bi-person" aria-hidden="true"></i>
+        </div>
       </div>
     </header>
 

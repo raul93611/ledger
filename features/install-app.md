@@ -2,7 +2,7 @@
 
 An "Install app" icon in the top bar that adds MyFinance to an Android phone's home screen, so it opens full-screen like a regular app.
 
-**Status:** planned
+**Status:** built
 
 ## Where it fits
 

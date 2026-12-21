@@ -179,3 +179,51 @@ if (window.Chart) {
     usePointStyle  : true
   });
 }
+
+/* ============================================================
+   Install app (Android home screen)
+   Chrome fires beforeinstallprompt when the site is installable. On a
+   phone, outside the installed app, we keep the event and reveal the
+   top-bar #install-btn (header.php); a tap opens Chrome's own dialog.
+   Elsewhere (desktop, login page, other browsers) nothing happens.
+============================================================ */
+const INSTALL_PHONE_QUERY      = '(max-width: 767.98px) and (pointer: coarse)';
+const INSTALL_STANDALONE_QUERY = '(display-mode: standalone)';
+
+function installButtonVisible(hasPrompt, isPhone, isStandalone) {
+  return !!hasPrompt && !!isPhone && !isStandalone;
+}
+
+(function setupInstallButton() {
+  if (typeof window.addEventListener !== 'function' || typeof window.matchMedia !== 'function') return;
+
+  const btn      = document.getElementById('install-btn');
+  const matches  = (q) => window.matchMedia(q).matches;
+  let   deferred = null;   // the stored beforeinstallprompt event; usable once
+
+  const sync = () => {
+    if (btn) btn.hidden = !installButtonVisible(deferred, matches(INSTALL_PHONE_QUERY), matches(INSTALL_STANDALONE_QUERY));
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    // Where we show no button, leave Chrome's own install UI alone
+    if (!btn || !installButtonVisible(true, matches(INSTALL_PHONE_QUERY), matches(INSTALL_STANDALONE_QUERY))) return;
+    e.preventDefault();   // no mini-infobar; our icon replaces it
+    deferred = e;
+    sync();
+  });
+
+  window.addEventListener('appinstalled', () => { deferred = null; sync(); });
+
+  if (btn) btn.addEventListener('click', async () => {
+    const e = deferred;
+    if (!e) return;
+    // The event can't be replayed: hide until Chrome offers install again
+    deferred = null;
+    sync();
+    try {
+      await e.prompt();
+      await e.userChoice;
+    } catch (_) { /* dialog failed or was blocked: the page stays usable */ }
+  });
+})();
