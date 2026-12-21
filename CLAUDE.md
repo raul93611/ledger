@@ -89,3 +89,9 @@ Defines global JS helpers used across all pages:
 - **No CSRF protection** — forms POST directly without tokens
 - **Expense categories are an ENUM** in the DB (`rent`, `electricity`, `water`, `internet`, `gas`, `food`, `medical_insurance`, `extra`) — adding a new category requires a schema migration
 - **Investment names are an ENUM** in the DB (`stocks`, `delfi_stellar`) — same applies
+
+## Feature Inventory
+
+Specs live in `features/`.
+
+- Dark UI refresh (`features/dark-ui-refresh.md`) — planned
